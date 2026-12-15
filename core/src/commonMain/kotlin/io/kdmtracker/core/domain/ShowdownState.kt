@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 /** The Showdown's outcome. */
 enum class ShowdownStatus { ACTIVE, VICTORY, DEFEAT }
 
+/** Which side ambushed the other at the start of the Showdown, if any. */
+enum class AmbushSide { NONE, MONSTER, SURVIVORS }
+
 /**
  * The Showdown Phase's tracked state for the current lantern year.
  *
@@ -25,4 +28,5 @@ data class ShowdownState(
     val wounds: List<String> = emptyList(),
     val lastDrawn: String? = null,
     val status: ShowdownStatus = ShowdownStatus.ACTIVE,
+    val ambush: AmbushSide = AmbushSide.NONE,
 )
