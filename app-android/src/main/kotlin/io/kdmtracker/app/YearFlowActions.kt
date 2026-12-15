@@ -61,7 +61,7 @@ internal class YearFlowActions(
     private fun flowContext(): FlowContext =
         FlowContext(
             ruleset = ruleset,
-            isNemesisYear = repository.record.currentNemesis() != null,
+            isNemesisYear = repository.record.currentNemesis(content.timeline) != null,
             hasSpecialShowdown = repository.record.state.specialShowdown,
         )
 

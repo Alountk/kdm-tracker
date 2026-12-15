@@ -28,9 +28,9 @@ class ShellNavigationTest {
         viewModel.create("Second")
 
         assertEquals(
-            Screen.Settlement,
+            Screen.Showdown,
             viewModel.state.value?.screen,
-            "a new settlement is in the Settlement phase, so it must open on Asentamiento",
+            "a new campaign opens in the Prologue Showdown, so it must open on Enfrentamiento",
         )
     }
 

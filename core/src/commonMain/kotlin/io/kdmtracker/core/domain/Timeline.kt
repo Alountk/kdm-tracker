@@ -34,15 +34,17 @@ data class Timeline(
             val seed =
                 listOf(
                     1 to "Returning Survivors",
-                    4 to "Story Event",
-                    9 to "Story Event",
-                    13 to "Story Event",
+                    2 to "Endless Screams",
+                    4 to "Nemesis: The Butcher Lvl 1",
+                    7 to "Phoenix Feather",
+                    9 to "Nemesis: King's Man Lvl 1",
+                    13 to "Nemesis: The Hand Lvl 1",
                     16 to "Nemesis: The Butcher Lvl 2",
                     19 to "Nemesis: King's Man Lvl 2",
                     23 to "Nemesis: The Butcher Lvl 3",
-                    25 to "Story Event",
+                    25 to "Nemesis: The Watcher",
                     28 to "Nemesis: King's Man Lvl 3",
-                    30 to "Story Event",
+                    30 to "Nemesis: Golden Smoke Knight",
                 )
             return seed.fold(Timeline(length = length)) { timeline, (year, label) ->
                 timeline.withEvent(year, label)

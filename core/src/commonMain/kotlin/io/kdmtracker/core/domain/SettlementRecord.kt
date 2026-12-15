@@ -69,9 +69,11 @@ data class SettlementRecord(
      * A label like `"Nemesis: The Butcher Lvl 2"` yields `"The Butcher"` (the `Nemesis:` prefix and
      * the ` Lvl N` suffix stripped).
      */
-    fun nemesisOf(year: Int): String? =
-        state.timeline
-            .entriesFor(year)
+    fun nemesisOf(
+        year: Int,
+        catalogTimeline: List<TimelineEntry> = emptyList(),
+    ): String? =
+        (state.timeline.entriesFor(year) + catalogTimeline.filter { it.lanternYear == year })
             .map { it.label }
             .firstOrNull { it.startsWith(NEMESIS_PREFIX) }
             ?.removePrefix(NEMESIS_PREFIX)

@@ -115,7 +115,7 @@ class HomeSelectionTest {
                 .any { it.campaignId == serverId && it.name == "Gloom" },
         )
         val state = harness.viewModel.state.value
-        assertEquals(Screen.Settlement, state?.screen)
+        assertEquals(Screen.Showdown, state?.screen)
         assertEquals("Gloom", state?.settlementName)
         assertEquals(serverId, harness.coordinator.campaignId)
     }

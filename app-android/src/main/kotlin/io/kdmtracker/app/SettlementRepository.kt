@@ -128,8 +128,9 @@ class SettlementRepository(
         val summary = createCampaign(name)
         val campaignId = Ulid.parse(summary.id)
         val settlementId = Ulid.generate(clock.tick(null).millis) { Random.nextInt() }
-        val (campaign, settlement) = newCampaigns.build(campaignId, settlementId, summary.name, summary.name, enabled)
-        val opening = newCampaigns.startingRecord(settlement)
+        val (campaign, settlement) =
+            newCampaigns.build(campaignId, settlementId, summary.name, summary.name, enabled, startInPrologue = true)
+        val opening = newCampaigns.startingRecord(settlement, startInPrologue = true)
         store.transaction {
             store.upsertCampaign(campaign)
             store.upsertSettlement(opening)

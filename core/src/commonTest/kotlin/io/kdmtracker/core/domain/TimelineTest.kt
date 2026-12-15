@@ -83,19 +83,21 @@ class TimelineTest {
         assertEquals(
             setOf(
                 TimelineEntry(1, "Returning Survivors"),
-                TimelineEntry(4, "Story Event"),
-                TimelineEntry(9, "Story Event"),
-                TimelineEntry(13, "Story Event"),
+                TimelineEntry(2, "Endless Screams"),
+                TimelineEntry(4, "Nemesis: The Butcher Lvl 1"),
+                TimelineEntry(7, "Phoenix Feather"),
+                TimelineEntry(9, "Nemesis: King's Man Lvl 1"),
+                TimelineEntry(13, "Nemesis: The Hand Lvl 1"),
                 TimelineEntry(16, "Nemesis: The Butcher Lvl 2"),
                 TimelineEntry(19, "Nemesis: King's Man Lvl 2"),
                 TimelineEntry(23, "Nemesis: The Butcher Lvl 3"),
-                TimelineEntry(25, "Story Event"),
+                TimelineEntry(25, "Nemesis: The Watcher"),
                 TimelineEntry(28, "Nemesis: King's Man Lvl 3"),
-                TimelineEntry(30, "Story Event"),
+                TimelineEntry(30, "Nemesis: Golden Smoke Knight"),
             ),
             timeline.entries.toSet(),
         )
-        assertEquals(10, timeline.entries.size)
+        assertEquals(12, timeline.entries.size)
     }
 
     @Test
@@ -106,8 +108,10 @@ class TimelineTest {
         assertEquals(
             setOf(
                 TimelineEntry(1, "Returning Survivors"),
-                TimelineEntry(4, "Story Event"),
-                TimelineEntry(9, "Story Event"),
+                TimelineEntry(2, "Endless Screams"),
+                TimelineEntry(4, "Nemesis: The Butcher Lvl 1"),
+                TimelineEntry(7, "Phoenix Feather"),
+                TimelineEntry(9, "Nemesis: King's Man Lvl 1"),
             ),
             timeline.entries.toSet(),
         )
