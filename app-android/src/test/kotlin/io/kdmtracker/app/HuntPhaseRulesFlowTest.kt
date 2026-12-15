@@ -138,5 +138,9 @@ class HuntPhaseRulesFlowTest {
         controller.hunt.retreatMonster()
 
         assertTrue(abs(hunt.monsterPosition - hunt.position) > before, "the gap to the survivors grows")
+
+        val afterOne = hunt.monsterPosition
+        controller.hunt.retreatMonster(spaces = 3)
+        assertEquals(afterOne + 3, hunt.monsterPosition, "multi-space retreat events move 3 spaces at once")
     }
 }

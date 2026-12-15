@@ -16,8 +16,17 @@ import io.kdmtracker.core.rules.StepResult
  * [StepResult.Ok].
  */
 object RetreatMonster {
-    /** Returns [StepResult.Ok] with the beast one space further from the party, or a [StepResult.Blocked]. */
-    fun run(record: SettlementRecord): StepResult<SettlementRecord> {
+    /**
+     * Returns [StepResult.Ok] with the beast [spaces] further from the party (clamped to the board),
+     * or a [StepResult.Blocked].
+     */
+    fun run(
+        record: SettlementRecord,
+        spaces: Int = 1,
+    ): StepResult<SettlementRecord> {
+        if (spaces < 1) {
+            return StepResult.Blocked("invalid retreat spaces")
+        }
         val hunt = record.state.hunt
         if (hunt.spaces.isEmpty()) {
             return StepResult.Blocked("hunt not set up")
@@ -28,8 +37,8 @@ object RetreatMonster {
         // The beast waits ahead of the party, so away from it is further along the board; a beast
         // behind the party (older saves) steps back toward Start. Either way it stays on the board.
         val party = hunt.position.coerceIn(0, hunt.spaces.lastIndex)
-        val step = if (hunt.monsterPosition >= party) 1 else -1
-        val next = (hunt.monsterPosition + step).coerceIn(0, hunt.spaces.lastIndex)
+        val direction = if (hunt.monsterPosition >= party) 1 else -1
+        val next = (hunt.monsterPosition + direction * spaces).coerceIn(0, hunt.spaces.lastIndex)
         return StepResult.Ok(
             record.copy(
                 state =
