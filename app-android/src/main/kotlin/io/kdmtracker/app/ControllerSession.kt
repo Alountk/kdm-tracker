@@ -63,4 +63,6 @@ internal abstract class FeatureActions(
 }
 
 /** The nemesis the current year's timeline lists, or `null`. */
-internal fun SettlementRecord.currentNemesis(): String? = nemesisOf(settlement.lanternYear)
+internal fun SettlementRecord.currentNemesis(
+    catalogTimeline: List<io.kdmtracker.core.domain.TimelineEntry> = emptyList(),
+): String? = nemesisOf(settlement.lanternYear, catalogTimeline)

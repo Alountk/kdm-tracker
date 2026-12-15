@@ -62,5 +62,5 @@ class LanternYearController(
         session.republish()
     }
 
-    fun nemesisFor(record: SettlementRecord): String? = record.currentNemesis()
+    fun nemesisFor(record: SettlementRecord): String? = record.currentNemesis(session.content.timeline)
 }

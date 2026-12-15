@@ -121,9 +121,9 @@ internal class UiStateMapper(
             hunt = record.state.hunt,
             showdown = record.state.showdown,
             specialShowdown = record.state.specialShowdown,
-            nemesis = record.currentNemesis(),
+            nemesis = record.currentNemesis(content.timeline),
             monsterCards = content.monsterCardDefinitions,
-            quarries = content.quarries,
+            quarries = content.quarriesForYear(settlement.lanternYear),
             nemeses = content.nemeses,
             huntEvents =
                 record.state.hunt.quarry

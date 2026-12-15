@@ -114,7 +114,7 @@ private fun MonsterRow(model: ShowdownBoardModel) {
                 modifier = Modifier.weight(1f, fill = false),
             )
             Text(
-                text = "NV. ${model.level}",
+                text = if (model.level == 0) "PRÓLOGO" else "NV. ${model.level}",
                 style = KdmType.labelCaps,
                 color = MaterialTheme.colorScheme.secondary,
                 modifier =
