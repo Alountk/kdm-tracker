@@ -82,4 +82,25 @@ class SettlementEconomyEndToEndTest {
                 .any { it.id == InnovationId("language") },
         )
     }
+
+    @Test
+    fun spendingByMaterialConsumesBasicResourceFirstThenVariants() {
+        val controller = LanternYearController(SettlementRepository(InMemoryCampaignStore()))
+        val boneBasic =
+            controller.state.value.resourceDefinitions
+                .single { it.id == io.kdmtracker.core.domain.ResourceMaterial.BONE.basicId }
+        val boneVariant =
+            controller.state.value.resourceDefinitions.first {
+                it.materials == setOf(io.kdmtracker.core.domain.ResourceMaterial.BONE) && it.id != boneBasic.id
+            }
+
+        controller.settlement.addResource(ResourceEntry(boneBasic.id, 1))
+        controller.settlement.addResource(ResourceEntry(boneVariant.id, 2))
+        controller.settlement.addResource(ResourceEntry(boneBasic.id, -2))
+
+        assertNull(controller.state.value.actionError)
+        val storage = requireNotNull(controller.state.value.record).storage()
+        assertEquals(0, storage.firstOrNull { it.id == boneBasic.id }?.quantity ?: 0)
+        assertEquals(1, storage.firstOrNull { it.id == boneVariant.id }?.quantity ?: 0)
+    }
 }

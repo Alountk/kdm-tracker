@@ -74,16 +74,20 @@ class StepBodies9To11ModelTest {
     }
 
     @Test
-    fun resourcesTheDesignDoesNotNameDoNotReachTheGrid() {
+    fun singleMaterialVariantsCountInTheirMaterialCellWhileUntypedResourcesStayOut() {
         val rows =
             resourceGridRows(
                 definitions =
                     catalog + definition("herb.fresh_acanthus") + definition("skull.monster", ResourceMaterial.BONE),
-                storage = listOf(StorageLine(ResourceId("skull.monster"), 5)),
+                storage =
+                    listOf(
+                        StorageLine(ResourceId("skull.monster"), 5),
+                        StorageLine(ResourceId("herb.fresh_acanthus"), 3),
+                    ),
             )
 
-        assertEquals(4, rows.size, "only each material's basic resource renders (the rest is backlog)")
-        assertEquals(listOf(0, 0, 0, 0), rows.map { it.count })
+        assertEquals(4, rows.size)
+        assertEquals(listOf(5, 0, 0, 0), rows.map { it.count })
     }
 
     @Test

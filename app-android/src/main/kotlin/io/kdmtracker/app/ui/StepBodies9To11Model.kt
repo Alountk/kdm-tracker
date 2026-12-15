@@ -3,6 +3,7 @@ package io.kdmtracker.app.ui
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.ResourceId
 import io.kdmtracker.core.domain.ResourceMaterial
+import io.kdmtracker.core.domain.Storage
 import io.kdmtracker.core.domain.StorageLine
 
 /**
@@ -69,8 +70,9 @@ private val GRID_DESIGN =
 fun resourceGridRows(
     definitions: List<ResourceDefinition>,
     storage: List<StorageLine>,
-): List<ResourceGridRow> =
-    ResourceMaterial.entries.mapNotNull { material ->
+): List<ResourceGridRow> {
+    val counts = Storage.byMaterial(storage, definitions)
+    return ResourceMaterial.entries.mapNotNull { material ->
         val design = GRID_DESIGN.getValue(material)
         val definition = definitions.firstOrNull { it.id == material.basicId } ?: return@mapNotNull null
         ResourceGridRow(
@@ -79,9 +81,10 @@ fun resourceGridRows(
             subLabel = design.subLabel,
             glyph = design.glyph,
             tone = design.tone,
-            count = storage.firstOrNull { it.id == definition.id }?.quantity ?: 0,
+            count = counts[material] ?: 0,
         )
     }
+}
 
 /**
  * One chip per distinct item in the settlement's stored gear, with its count, in first
