@@ -256,4 +256,38 @@ class FullCampaignFlowTest {
         advanceTo(10)
         assertEquals(10, state.currentStep)
     }
+
+    @Test
+    fun gameOverMilestoneIsReachedWhenAllSurvivorsDieAndBlocksFurtherHunts() {
+        val card = controller.createCampaign("Doomed Settlement")
+        assertTrue(controller.selectCampaign(card.campaignId))
+        controller.flow.finishShowdown(ShowdownStatus.VICTORY)
+
+        // All 4 founding survivors depart on the LY 1 hunt and perish.
+        advanceTo(8)
+        val party = state.survivors.map { it.id }
+        controller.survivors.markDeparting(party)
+        advanceTo(11)
+        controller.flow.advance()
+        controller.hunt.setUpHunt("White Lion", 1, party.size)
+        controller.flow.finishHunt(HuntStatus.FAILED)
+
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(0, state.population)
+        assertEquals(4, state.deaths)
+
+        val gameOver = state.milestoneViews.first { it.id == Core16Milestones.GAME_OVER }
+        assertTrue(gameOver.reached, "population 0 must reach Game Over milestone")
+        assertFalse(gameOver.resolved)
+
+        controller.settlement.resolveMilestone(Core16Milestones.GAME_OVER)
+        assertTrue(state.milestoneViews.first { it.id == Core16Milestones.GAME_OVER }.resolved)
+
+        // With 0 living survivors, Step 11 blocks starting another hunt.
+        advanceTo(11)
+        controller.flow.advance()
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(11, state.currentStep)
+        assertTrue(state.actionError != null, "departing with 0 survivors must surface a block error")
+    }
 }
