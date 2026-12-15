@@ -36,12 +36,13 @@ internal class YearFlowActions(
             publishBlocked(NO_PARTY)
             return
         }
+        val startingPhase = repository.settlement.phase
         val context = flowContext()
         applyStep(
             returnees = repository.settlement.population,
             context = context,
         )
-        if (context.hasSpecialShowdown) {
+        if (startingPhase == SettlementPhase.SHOWDOWN && context.hasSpecialShowdown) {
             // The special showdown is resolved: clear it and the encounter so the phase continues
             // normally instead of looping at step 9 forever and reusing the encounter.
             applyResult(SetSpecialShowdown.run(repository.record, false))

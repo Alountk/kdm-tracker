@@ -27,10 +27,15 @@ class LanternYearFlowBranchesTest {
     ): FlowTransition = LanternYearFlow.next(PhaseStep(SettlementPhase.SETTLEMENT, step), context)
 
     @Test
-    fun specialShowdownLoopsBackToDeathCountStep() {
+    fun specialShowdownAdvancesFromStepNineToShowdownAndLoopsBackToDeathCountStep() {
+        val specialContext = FlowContext(Core16Ruleset, hasSpecialShowdown = true)
+        assertEquals(
+            FlowTransition.Advance(PhaseStep(SettlementPhase.SHOWDOWN, 1)),
+            fromSettlement(9, specialContext),
+        )
         assertEquals(
             FlowTransition.LoopBack(PhaseStep(SettlementPhase.SETTLEMENT, 5)),
-            fromSettlement(9, FlowContext(Core16Ruleset, hasSpecialShowdown = true)),
+            LanternYearFlow.next(PhaseStep(SettlementPhase.SHOWDOWN, 1), specialContext),
         )
     }
 
@@ -40,9 +45,14 @@ class LanternYearFlowBranchesTest {
             Core16Ruleset.applyOverrides(
                 RulesetOverrides(specialShowdownStep = 8, deathCountStep = 3),
             )
+        val specialContext = FlowContext(ruleset, hasSpecialShowdown = true)
+        assertEquals(
+            FlowTransition.Advance(PhaseStep(SettlementPhase.SHOWDOWN, 1)),
+            fromSettlement(8, specialContext),
+        )
         assertEquals(
             FlowTransition.LoopBack(PhaseStep(SettlementPhase.SETTLEMENT, 3)),
-            fromSettlement(8, FlowContext(ruleset, hasSpecialShowdown = true)),
+            LanternYearFlow.next(PhaseStep(SettlementPhase.SHOWDOWN, 1), specialContext),
         )
     }
 

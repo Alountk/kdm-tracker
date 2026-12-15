@@ -224,4 +224,36 @@ class FullCampaignFlowTest {
         assertEquals(30, state.lanternYear)
         playNemesisYear("Golden Smoke Knight", 1)
     }
+
+    @Test
+    fun specialShowdownPlaysShowdownMidSettlementLoopsToStepFiveAndPreservesYearAndEndeavors() {
+        val card = controller.createCampaign("Special Showdown Campaign")
+        assertTrue(controller.selectCampaign(card.campaignId))
+        controller.flow.finishShowdown(ShowdownStatus.VICTORY)
+
+        // Advance to Step 9 in Settlement 1 (lanternYear is 2, endeavors is 4).
+        advanceTo(9)
+        assertEquals(2, state.lanternYear)
+        assertEquals(4, state.endeavors)
+
+        // Declare a Special Showdown at Step 9 and advance into Showdown.
+        controller.showdown.declareSpecialShowdown(true)
+        controller.flow.advance()
+        assertEquals(SettlementPhase.SHOWDOWN, state.phase)
+
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("AI-1", "AI-2"))
+        controller.showdown.drawShowdownCard()
+        controller.flow.finishShowdown(ShowdownStatus.VICTORY)
+
+        // Loops back to Step 5 (Death Count) without advancing lanternYear or resetting endeavors.
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(5, state.currentStep)
+        assertEquals(2, state.lanternYear)
+        assertEquals(4, state.endeavors)
+        assertFalse(state.specialShowdown)
+
+        // Advancing past Step 9 now continues normally to Step 10 -> Hunt.
+        advanceTo(10)
+        assertEquals(10, state.currentStep)
+    }
 }

@@ -57,10 +57,14 @@ class SettlementFlowBranchControllerTest {
     }
 
     @Test
-    fun specialShowdownLoopsBackToTheDeathCountStep() {
+    fun specialShowdownEntersShowdownAndLoopsBackToTheDeathCountStep() {
         val (controller, _) = controller(year = 9, step = 9, special = true)
 
         controller.flow.advance()
+
+        assertEquals(SettlementPhase.SHOWDOWN, controller.state.value.phase)
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("AI-1"))
+        controller.flow.finishShowdown(io.kdmtracker.core.domain.ShowdownStatus.VICTORY)
 
         assertEquals(SettlementPhase.SETTLEMENT, controller.state.value.phase)
         assertEquals(5, controller.state.value.currentStep)
@@ -90,6 +94,9 @@ class SettlementFlowBranchControllerTest {
         val (controller, repository) = controller(year = 9, step = 9, special = true)
 
         controller.flow.advance()
+        assertEquals(SettlementPhase.SHOWDOWN, controller.state.value.phase)
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("AI-1"))
+        controller.flow.finishShowdown(io.kdmtracker.core.domain.ShowdownStatus.VICTORY)
 
         assertEquals(5, controller.state.value.currentStep)
         assertEquals(false, repository.record.state.specialShowdown)
