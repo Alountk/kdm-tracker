@@ -94,7 +94,7 @@ class SettlementSummaryTest {
     }
 
     @Test
-    fun aCellCountsItsMaterialsBasicResourceAndNotTheOtherBonesInTheCatalog() {
+    fun aCellCountsItsMaterialVariantsAlongWithItsBasicResource() {
         val storage =
             listOf(
                 StorageLine(ResourceId("bone.monster"), 1),
@@ -104,7 +104,7 @@ class SettlementSummaryTest {
 
         val resources = SettlementSummaryModel.basicResources(catalog, storage)
 
-        assertEquals(listOf(1, 0, 0, 2), resources.map { it.quantity })
+        assertEquals(listOf(5, 0, 0, 2), resources.map { it.quantity })
     }
 
     @Test

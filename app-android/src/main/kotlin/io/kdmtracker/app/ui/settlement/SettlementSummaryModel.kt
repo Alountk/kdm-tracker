@@ -3,6 +3,7 @@ package io.kdmtracker.app.ui.settlement
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.ResourceId
 import io.kdmtracker.core.domain.ResourceMaterial
+import io.kdmtracker.core.domain.Storage
 import io.kdmtracker.core.domain.StorageLine
 
 /** A basic resource's colour role, and the Material Symbol the design draws with it. */
@@ -65,22 +66,23 @@ data class SettlementSummaryModel(
 
         /**
          * Builds the grid: a cell per material whose basic resource the catalog carries, counting
-         * that resource alone. A material with no basic resource in the catalog has no id to adjust,
-         * so its cell drops out rather than render dead.
+         * every single-material resource in that bucket via [Storage.byMaterial].
          */
         fun basicResources(
             definitions: List<ResourceDefinition>,
             storage: List<StorageLine>,
-        ): List<SummaryResource> =
-            ResourceMaterial.entries.mapNotNull { material ->
+        ): List<SummaryResource> {
+            val counts = Storage.byMaterial(storage, definitions)
+            return ResourceMaterial.entries.mapNotNull { material ->
                 val definition = definitions.firstOrNull { it.id == material.basicId } ?: return@mapNotNull null
                 SummaryResource(
                     id = definition.id,
                     name = definition.names.es,
                     label = material.names.es,
-                    quantity = storage.firstOrNull { it.id == definition.id }?.quantity ?: 0,
+                    quantity = counts[material] ?: 0,
                     colour = ResourceColour.of(material),
                 )
             }
+        }
     }
 }

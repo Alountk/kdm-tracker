@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.jvm.JvmName
 
 /**
  * A single append-only entry in the resource ledger.
@@ -158,12 +159,19 @@ object Storage {
     fun byMaterial(
         entries: List<ResourceEntry>,
         definitions: List<ResourceDefinition>,
+    ): Map<ResourceMaterial, Int> = byMaterial(project(entries), definitions)
+
+    /** Aggregates already-projected [StorageLine]s by single [ResourceMaterial]. */
+    @JvmName("byMaterialFromStorage")
+    fun byMaterial(
+        storage: List<StorageLine>,
+        definitions: List<ResourceDefinition>,
     ): Map<ResourceMaterial, Int> {
         val bucketsById =
             definitions
                 .filter { it.materials.size == 1 }
                 .associate { it.id to it.materials.single() }
-        return project(entries)
+        return storage
             .mapNotNull { line -> bucketsById[line.id]?.let { it to line.quantity } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, quantities) -> quantities.sum() }

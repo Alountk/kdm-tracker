@@ -8,6 +8,7 @@ import io.kdmtracker.core.domain.MilestoneId
 import io.kdmtracker.core.domain.PrincipleCategory
 import io.kdmtracker.core.domain.ResourceEntry
 import io.kdmtracker.core.domain.ResourceId
+import io.kdmtracker.core.domain.ResourceMaterial
 import io.kdmtracker.core.usecase.AddResourceEntry
 import io.kdmtracker.core.usecase.BuildLocation
 import io.kdmtracker.core.usecase.ChoosePrinciple
@@ -18,6 +19,7 @@ import io.kdmtracker.core.usecase.RecordBirths
 import io.kdmtracker.core.usecase.RecordDeaths
 import io.kdmtracker.core.usecase.RecordSettlementEvent
 import io.kdmtracker.core.usecase.ResolveMilestone
+import io.kdmtracker.core.usecase.SpendByMaterial
 import io.kdmtracker.core.usecase.SpendEndeavor
 
 /** Settlement Phase actions: develop (innovate, build, craft), bookkeeping and principles. */
@@ -73,7 +75,14 @@ internal class SettlementActions(
     }
 
     fun addResource(entry: ResourceEntry) {
-        applyResult(AddResourceEntry.run(repository.record, entry))
+        val material = ResourceMaterial.entries.firstOrNull { it.basicId == entry.id }
+        val result =
+            if (entry.delta < 0 && material != null) {
+                SpendByMaterial.run(repository.record, material, -entry.delta, content.resourceDefinitions)
+            } else {
+                AddResourceEntry.run(repository.record, entry)
+            }
+        applyResult(result)
     }
 
     fun craft(
