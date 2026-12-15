@@ -60,6 +60,23 @@ class RetreatMonsterTest {
     }
 
     @Test
+    fun retreatMonsterCanStepMultipleSpacesAndClampsToBoard() {
+        val before = started().state.hunt.monsterPosition
+        val movedThree = assertIs<StepResult.Ok<SettlementRecord>>(RetreatMonster.run(started(), spaces = 3)).value
+        assertEquals(before + 3, movedThree.state.hunt.monsterPosition)
+
+        val clamped = assertIs<StepResult.Ok<SettlementRecord>>(RetreatMonster.run(started(), spaces = 50)).value
+        assertEquals(
+            started()
+                .state.hunt.spaces.lastIndex,
+            clamped.state.hunt.monsterPosition,
+        )
+
+        val invalid = assertIs<StepResult.Blocked>(RetreatMonster.run(started(), spaces = 0))
+        assertEquals("invalid retreat spaces", invalid.reason)
+    }
+
+    @Test
     fun aBeastBehindThePartyStepsBackTowardStartAndStopsThere() {
         val record = started()
         val behind =

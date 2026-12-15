@@ -52,8 +52,8 @@ internal class HuntPhaseActions(
     }
 
     /** A hunt-event retreat: steps the monster away from the party. */
-    fun retreatMonster() {
-        applyResult(RetreatMonster.run(repository.record))
+    fun retreatMonster(spaces: Int = 1) {
+        applyResult(RetreatMonster.run(repository.record, spaces))
     }
 
     /** [player] is 1-based. */

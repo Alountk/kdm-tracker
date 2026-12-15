@@ -263,14 +263,11 @@ Se descubrieron al escribir los tests de flujo del año linterna y de la caza co
 - **Hambruna** (resuelto): un fracaso de la caza, o llegar a la casilla de hambruna, deja una deuda de
   d5 recursos (`Starve`); el jugador la paga descartando de uno en uno los recursos que elige
   (`DiscardForStarvation`, banner de la barra superior). Tests en `StarvationFlowTest`.
-- **Retroceso del monstruo** (resuelto): `RetreatMonster` aleja la bestia del grupo (sube el índice) y
-  se queda dentro del tablero. Queda abierto que el evento del Antílope pida alejarla 3 espacios y el
-  botón mueva uno por pulsación.
-- **Emboscada** (fase de caza, págs. 61-63): hay dos emboscadas, la del monstruo («los supervivientes
-  pierden su primer turno») y la de los supervivientes por un evento de sigilo («eligen quién actúa
-  primero y colocan el terreno»). La app solo distingue `AMBUSH` (la bestia llega al grupo), que sirve
-  para pasar al enfrentamiento, pero el estado del enfrentamiento no guarda quién emboscó ni su
-  efecto. No hay test porque aún no existe dónde observarlo; hace falta decidir el modelo.
+- **Retroceso del monstruo** (resuelto): `RetreatMonster` aleja la bestia del grupo (sube el índice),
+  acepta `spaces: Int = 1` (p. ej. 3 espacios para el evento del Antílope) y se queda dentro del tablero.
+- **Emboscada** (resuelto): `ShowdownState.ambush: AmbushSide` (`NONE`, `MONSTER`, `SURVIVORS`) guarda quién
+  emboscó (`MoveMonster` / `startShowdownOnContact` fija `MONSTER`; `finishHunt(AMBUSH, side)` permite
+  `SURVIVORS`), se conserva en `SetUpShowdown` y `ShowdownHeader` muestra el aviso de regla correspondiente.
 
 - Raised by: tests de flujo del año linterna, 2026-10-30.
 - Scope: `app-android/.../YearFlowActions.kt`, `core/.../usecase/SetHuntOutcome.kt`,
