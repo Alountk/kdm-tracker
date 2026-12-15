@@ -89,6 +89,19 @@ data class ContentCatalog(
     val nemeses: List<String> =
         (packs.flatMap { it.bundle.nemeses } + occupants.filterKeys { !it.quarry }.values).distinct().sorted()
 
+    /**
+     * Quarries unlocked by [lanternYear]: node `NQ1` is available from year 1, `NQ2` from year 2
+     * (Endless Screams), `NQ3` from year 3 and `NQ4` from year 4; quarries without a node are
+     * available from year 1.
+     */
+    fun quarriesForYear(lanternYear: Int): List<String> {
+        val nodeByQuarry = occupants.entries.filter { it.key.quarry }.associate { it.value to it.key }
+        return quarries.filter { quarry ->
+            val unlockYear = nodeByQuarry[quarry]?.unlockYear() ?: 1
+            lanternYear >= unlockYear
+        }
+    }
+
     private fun <T> mergeDefinition(
         definitions: List<T>,
         name: (T) -> String,
@@ -210,3 +223,12 @@ object ContentCatalogComposer {
         return CatalogResult.Ok(ContentCatalog(packs, nodeChoices))
     }
 }
+
+private fun MonsterNode.unlockYear(): Int =
+    when (this) {
+        MonsterNode.NQ1 -> 1
+        MonsterNode.NQ2 -> 2
+        MonsterNode.NQ3 -> 7
+        MonsterNode.NQ4 -> 4
+        else -> 1
+    }
