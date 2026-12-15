@@ -187,9 +187,14 @@ internal class YearFlowActions(
 
     /** Records the outcome, then advances out of the Showdown. */
     fun finishShowdown(status: ShowdownStatus) {
+        val wasPrologue = repository.record.state.showdown.level == 0
         when (val result = SetShowdownOutcome.run(repository.record, status)) {
             is StepResult.Ok -> {
                 repository.update(result.value)
+                if (status == ShowdownStatus.DEFEAT && wasPrologue) {
+                    val living = repository.settlement.population
+                    if (living > 0) applyResult(RecordDeaths.run(repository.record, living))
+                }
                 advance()
             }
             is StepResult.Blocked -> publishBlocked(result.reason)

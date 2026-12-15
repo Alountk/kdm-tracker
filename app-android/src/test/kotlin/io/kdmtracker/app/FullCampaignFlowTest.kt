@@ -290,4 +290,40 @@ class FullCampaignFlowTest {
         assertEquals(11, state.currentStep)
         assertTrue(state.actionError != null, "departing with 0 survivors must surface a block error")
     }
+
+    @Test
+    fun defeatInPrologueKillsAllFourFoundersAndTriggersGameOver() {
+        val card = controller.createCampaign("Prologue Defeat")
+        assertTrue(controller.selectCampaign(card.campaignId))
+        assertEquals(SettlementPhase.SHOWDOWN, state.phase)
+
+        controller.flow.finishShowdown(ShowdownStatus.DEFEAT)
+
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(0, state.population)
+        assertEquals(4, state.deaths)
+        assertTrue(state.milestoneViews.first { it.id == Core16Milestones.GAME_OVER }.reached)
+    }
+
+    @Test
+    fun defeatInNormalShowdownReturnsToSettlementWithManualDeaths() {
+        val card = controller.createCampaign("Normal Defeat")
+        assertTrue(controller.selectCampaign(card.campaignId))
+        controller.flow.finishShowdown(ShowdownStatus.VICTORY)
+
+        advanceTo(8)
+        controller.survivors.markDeparting(state.survivors.map { it.id })
+        advanceTo(11)
+        controller.flow.advance()
+        controller.hunt.setUpHunt("White Lion", 1, 4)
+        controller.flow.finishHunt(HuntStatus.QUARRY_FOUND)
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("AI-1"))
+
+        controller.flow.finishShowdown(ShowdownStatus.DEFEAT)
+
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(1, state.currentStep)
+        assertEquals(4, state.population)
+        assertFalse(state.milestoneViews.first { it.id == Core16Milestones.GAME_OVER }.reached)
+    }
 }
