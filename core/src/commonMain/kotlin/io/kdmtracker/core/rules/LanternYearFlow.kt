@@ -39,7 +39,11 @@ object LanternYearFlow {
             SettlementPhase.SETTLEMENT -> nextSettlementStep(current.step, context)
             SettlementPhase.HUNT -> nextHuntStep(context)
             SettlementPhase.SHOWDOWN ->
-                FlowTransition.Advance(PhaseStep(SettlementPhase.SETTLEMENT, 1))
+                if (context.hasSpecialShowdown) {
+                    FlowTransition.LoopBack(PhaseStep(SettlementPhase.SETTLEMENT, context.ruleset.deathCountStep))
+                } else {
+                    FlowTransition.Advance(PhaseStep(SettlementPhase.SETTLEMENT, 1))
+                }
         }
 
     private fun nextSettlementStep(
@@ -52,7 +56,7 @@ object LanternYearFlow {
         }
         return when {
             step == context.ruleset.specialShowdownStep && context.hasSpecialShowdown ->
-                FlowTransition.LoopBack(PhaseStep(SettlementPhase.SETTLEMENT, context.ruleset.deathCountStep))
+                FlowTransition.Advance(PhaseStep(SettlementPhase.SHOWDOWN, 1))
 
             step < total ->
                 FlowTransition.Advance(PhaseStep(SettlementPhase.SETTLEMENT, step + 1))
