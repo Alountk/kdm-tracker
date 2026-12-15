@@ -1,5 +1,6 @@
 package io.kdmtracker.app.ui.showdown
 
+import io.kdmtracker.core.domain.AmbushSide
 import io.kdmtracker.core.domain.MonsterCard
 import io.kdmtracker.core.domain.MonsterCardKind
 import io.kdmtracker.core.domain.ShowdownState
@@ -40,6 +41,7 @@ data class ShowdownBoardModel(
     val wounds: Int,
     val drawn: DrawnCard?,
     val hitLocations: List<HitLocationRow>,
+    val ambush: AmbushSide = AmbushSide.NONE,
 ) {
     companion object {
         private val STATS =
@@ -65,6 +67,7 @@ data class ShowdownBoardModel(
                     own
                         .filter { it.kind == MonsterCardKind.HIT_LOCATION }
                         .map { HitLocationRow(it.name, it.text, REACTION.containsMatchIn(it.text)) },
+                ambush = showdown.ambush,
             )
         }
 

@@ -1,5 +1,6 @@
 package io.kdmtracker.core.usecase
 
+import io.kdmtracker.core.domain.AmbushSide
 import io.kdmtracker.core.domain.SettlementRecord
 import io.kdmtracker.core.domain.ShowdownState
 import io.kdmtracker.core.rules.StepResult
@@ -17,6 +18,7 @@ object SetUpShowdown {
         monster: String,
         level: Int,
         deck: List<String>,
+        ambush: AmbushSide = record.state.showdown.ambush,
     ): StepResult<SettlementRecord> {
         if (monster.isBlank()) {
             return StepResult.Blocked("unknown monster")
@@ -27,7 +29,7 @@ object SetUpShowdown {
         if (deck.isEmpty()) {
             return StepResult.Blocked("empty ai deck")
         }
-        val showdown = ShowdownState(monster = monster.trim(), level = level, aiDeck = deck)
+        val showdown = ShowdownState(monster = monster.trim(), level = level, aiDeck = deck, ambush = ambush)
         return StepResult.Ok(record.copy(state = record.state.copy(showdown = showdown)))
     }
 }

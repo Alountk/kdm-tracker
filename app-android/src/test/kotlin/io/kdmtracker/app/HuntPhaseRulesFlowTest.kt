@@ -1,5 +1,6 @@
 package io.kdmtracker.app
 
+import io.kdmtracker.core.domain.AmbushSide
 import io.kdmtracker.core.domain.HitLocation
 import io.kdmtracker.core.domain.HuntSpaceKind
 import io.kdmtracker.core.domain.HuntStatus
@@ -90,6 +91,28 @@ class HuntPhaseRulesFlowTest {
         assertEquals(HuntStatus.AMBUSH, hunt.status)
         assertEquals(SettlementPhase.SHOWDOWN, state.phase)
         assertEquals(hunt.position, hunt.monsterPosition, "the beast stops on the survivors' space")
+        assertEquals(
+            AmbushSide.MONSTER,
+            requireNotNull(state.record).state.showdown.ambush,
+            "the beast reaching the party records a monster ambush for the showdown",
+        )
+    }
+
+    @Test
+    fun survivorAmbushIsRecordedAndPreservedThroughShowdownSetup() {
+        huntAWhiteLion()
+
+        controller.flow.finishHunt(HuntStatus.AMBUSH, AmbushSide.SURVIVORS)
+
+        assertEquals(SettlementPhase.SHOWDOWN, state.phase)
+        assertEquals(AmbushSide.SURVIVORS, requireNotNull(state.record).state.showdown.ambush)
+
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("AI-1"))
+        assertEquals(
+            AmbushSide.SURVIVORS,
+            requireNotNull(state.record).state.showdown.ambush,
+            "setting up the AI deck preserves the ambush side",
+        )
     }
 
     @Test

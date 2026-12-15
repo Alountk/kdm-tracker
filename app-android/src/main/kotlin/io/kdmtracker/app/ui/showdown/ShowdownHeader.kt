@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.kdmtracker.app.ui.components.Symbol
 import io.kdmtracker.app.ui.theme.KdmType
+import io.kdmtracker.core.domain.AmbushSide
 
 private val STAT_LABELS = listOf("Mov", "Res", "Vel", "Daño")
 
@@ -47,6 +48,9 @@ internal fun ShowdownHeader(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         StatusChip()
+        if (model.ambush != AmbushSide.NONE) {
+            AmbushBanner(model.ambush)
+        }
         Column(
             modifier =
                 Modifier
@@ -81,6 +85,37 @@ private fun StatusChip() {
             color = MaterialTheme.colorScheme.secondary,
         )
     }
+}
+
+@Composable
+private fun AmbushBanner(ambush: AmbushSide) {
+    val (label, container, content) =
+        when (ambush) {
+            AmbushSide.MONSTER ->
+                Triple(
+                    "EMBOSCADA DEL MONSTRUO · Los supervivientes pierden su primer turno",
+                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.35f),
+                    MaterialTheme.colorScheme.error,
+                )
+            AmbushSide.SURVIVORS ->
+                Triple(
+                    "EMBOSCADA DE SUPERVIVIENTES · Eligen quién actúa primero y colocan terreno",
+                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.35f),
+                    MaterialTheme.colorScheme.secondary,
+                )
+            AmbushSide.NONE -> return
+        }
+    Text(
+        text = label,
+        style = KdmType.labelCaps,
+        color = content,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .background(container)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package io.kdmtracker.app
 
+import io.kdmtracker.core.domain.AmbushSide
 import io.kdmtracker.core.domain.HuntStatus
 import io.kdmtracker.core.domain.SettlementPhase
 import io.kdmtracker.core.domain.SettlementRecord
@@ -121,13 +122,17 @@ internal class YearFlowActions(
     }
 
     /** Found or ambushed goes to the Showdown; failed or run away re-enters the Settlement Phase. */
-    fun finishHunt(outcome: HuntStatus) {
+    fun finishHunt(
+        outcome: HuntStatus,
+        ambushSide: AmbushSide = AmbushSide.MONSTER,
+    ) {
         when (val result = SetHuntOutcome.run(repository.record, outcome)) {
             is StepResult.Ok -> {
                 repository.update(result.value)
                 when (outcome) {
                     // Found or ambushed: the showdown begins.
-                    HuntStatus.QUARRY_FOUND, HuntStatus.AMBUSH -> enterShowdown()
+                    HuntStatus.QUARRY_FOUND -> enterShowdown(AmbushSide.NONE)
+                    HuntStatus.AMBUSH -> enterShowdown(ambushSide)
                     // The hunt ends without a showdown: a party wipe (no returnees) or a run away
                     // (the survivors return); both re-enter the Settlement Phase.
                     HuntStatus.FAILED -> {
@@ -155,11 +160,21 @@ internal class YearFlowActions(
         val record = repository.record
         val status = record.state.hunt.status
         if (record.settlement.phase != SettlementPhase.HUNT) return
-        if (status == HuntStatus.QUARRY_FOUND || status == HuntStatus.AMBUSH) enterShowdown()
+        when (status) {
+            HuntStatus.QUARRY_FOUND -> enterShowdown(AmbushSide.NONE)
+            HuntStatus.AMBUSH -> enterShowdown(AmbushSide.MONSTER)
+            else -> Unit
+        }
     }
 
-    private fun enterShowdown() {
+    private fun enterShowdown(ambush: AmbushSide) {
         val onStarvation = repository.record.state.hunt.position == SetUpHunt.STARVATION_INDEX
+        val current = repository.record
+        if (current.state.showdown.ambush != ambush) {
+            repository.update(
+                current.copy(state = current.state.copy(showdown = current.state.showdown.copy(ambush = ambush))),
+            )
+        }
         applyStep(
             returnees = repository.settlement.population,
             context = FlowContext(ruleset = ruleset),
