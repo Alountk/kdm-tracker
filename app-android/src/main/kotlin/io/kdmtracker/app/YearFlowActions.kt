@@ -202,6 +202,10 @@ internal class YearFlowActions(
 
     /** Records the outcome, then advances out of the Showdown. */
     fun finishShowdown(status: ShowdownStatus) {
+        if (repository.settlement.phase != SettlementPhase.SHOWDOWN) {
+            publishBlocked("not in showdown")
+            return
+        }
         val wasPrologue = repository.record.state.showdown.level == 0
         when (val result = SetShowdownOutcome.run(repository.record, status)) {
             is StepResult.Ok -> {

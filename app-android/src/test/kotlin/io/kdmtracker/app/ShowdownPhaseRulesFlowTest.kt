@@ -7,6 +7,7 @@ import io.kdmtracker.core.domain.MonsterCard
 import io.kdmtracker.core.domain.MonsterCardKind
 import io.kdmtracker.core.domain.SettlementPhase
 import io.kdmtracker.core.domain.ShowdownStatus
+import io.kdmtracker.core.domain.SurvivorStatus
 import io.kdmtracker.core.persistence.InMemoryCampaignStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -176,7 +177,7 @@ class ShowdownPhaseRulesFlowTest {
         controller.showdown.healMonster()
         assertEquals("showdown is over", state.actionError)
         controller.flow.finishShowdown(ShowdownStatus.DEFEAT)
-        assertEquals("showdown is over", state.actionError)
+        assertEquals("not in showdown", state.actionError)
     }
 
     @Test
@@ -208,5 +209,45 @@ class ShowdownPhaseRulesFlowTest {
         enterShowdownFromHunt(outcome = HuntStatus.QUARRY_FOUND)
 
         assertEquals(AmbushSide.NONE, showdown.ambush)
+    }
+
+    @Test
+    fun grantHuntXpRefusesDeadSurvivors() {
+        // KDM 1.5 ES: only surviving participants gain +1 Hunt XP.
+        enterShowdownFromHunt()
+        val dead = state.survivors.first()
+        controller.survivors.updateSurvivor(dead.copy(status = SurvivorStatus.DEAD))
+
+        controller.showdown.grantHuntXp(listOf(dead.id))
+
+        assertEquals("dead survivor cannot gain hunt xp", state.actionError)
+        assertEquals(0, state.survivors.single { it.id == dead.id }.huntXp)
+    }
+
+    @Test
+    fun finishShowdownIsBlockedOutsideShowdownAfterHuntRunAway() {
+        while (state.currentStep < 11) controller.flow.advance()
+        controller.chooseTheDepartingParty()
+        controller.flow.advance()
+        controller.hunt.setUpHunt("White Lion", 1, 4)
+        controller.flow.finishHunt(HuntStatus.RUN_AWAY)
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(1, state.currentStep)
+
+        controller.flow.finishShowdown(ShowdownStatus.VICTORY)
+
+        assertEquals("not in showdown", state.actionError)
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+        assertEquals(1, state.currentStep)
+    }
+
+    @Test
+    fun setUpShowdownIsBlockedOutsideShowdown() {
+        assertEquals(SettlementPhase.SETTLEMENT, state.phase)
+
+        controller.showdown.setUpShowdown("White Lion", 1, listOf("Zarpazo"))
+
+        assertEquals("not in showdown", state.actionError)
+        assertEquals("", showdown.monster)
     }
 }
