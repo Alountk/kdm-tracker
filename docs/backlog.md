@@ -281,3 +281,10 @@ superviviente). Tests en `PhaseGuardsTest`.
 
 - Raised by: sondeo de casos límite del asentamiento, 2026-10-31.
 - Scope: `app-android/.../YearFlowActions.kt`, `app-android/src/test/.../PhaseGuardsTest.kt`.
+
+## Supervivientes retirados no pueden salir de caza (resuelto)
+
+**Resuelto:** `MarkDeparting` excluye a los supervivientes con `retired = true` (`status != DEAD && !retired`), impidiendo que salgan de caza según el manual (KDM 1.5 ES, «Supervivientes y Desarrollo del Personaje — Experiencia de Caza», pág. 43).
+
+- Raised by: tests de flujo de supervivientes (`SurvivorRulesFlowTest.retiredSurvivorCannotDepartOnAHunt`).
+- Scope: `core/.../usecase/MarkDeparting.kt`, `app-android/src/test/.../SurvivorRulesFlowTest.kt`.
