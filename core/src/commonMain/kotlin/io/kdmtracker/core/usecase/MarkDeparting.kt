@@ -8,10 +8,10 @@ import io.kdmtracker.core.rules.StepResult
 /**
  * Chooses the departing survivors for the next hunt (Settlement Phase step 8).
  *
- * At most `min(limit, living)` survivors may depart (rulebook 1.6: 4, fewer when the living
- * population is smaller). The chosen ids must all be living survivors; a larger selection or an
- * unknown/dead id is refused and leaves the record untouched. The chosen become `DEPARTING` and
- * every other living survivor returns to `ALIVE`.
+ * At most `min(limit, eligible)` survivors may depart (rulebook 1.6: 4, fewer when the eligible
+ * living population is smaller). The chosen ids must all be living, non-retired survivors; a larger
+ * selection or an unknown/dead/retired id is refused and leaves the record untouched. The chosen
+ * become `DEPARTING` and every other living survivor returns to `ALIVE`.
  */
 object MarkDeparting {
     /**
@@ -23,9 +23,9 @@ object MarkDeparting {
         ids: List<Ulid>,
         limit: Int,
     ): StepResult<SettlementRecord> {
-        val living = record.state.survivors.filter { it.status != SurvivorStatus.DEAD }
-        val livingIds = living.mapTo(mutableSetOf()) { it.id }
-        if (ids.size > minOf(limit, living.size) || ids.any { it !in livingIds }) {
+        val eligible = record.state.survivors.filter { it.status != SurvivorStatus.DEAD && !it.retired }
+        val eligibleIds = eligible.mapTo(mutableSetOf()) { it.id }
+        if (ids.size > minOf(limit, eligible.size) || ids.any { it !in eligibleIds }) {
             return StepResult.Blocked("invalid departing selection")
         }
         val chosen = ids.toSet()
