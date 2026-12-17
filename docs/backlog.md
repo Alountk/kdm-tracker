@@ -31,17 +31,13 @@ Pinned by `KdmThemeTest.theInnovarFlowTokensMatchTheBoard`, so a change is delib
 - Raised by: maintainer, 2026-10-12, while reviewing the Innovar flow design.
 - Scope: `app-android/src/main/kotlin/io/kdmtracker/app/ui/theme/KdmColors.kt`.
 
-## Tests de estilo / regresión visual (Innovaciones)
+## Tests de estilo / regresión visual (Innovaciones, resuelto)
 
-Today the Innovaciones styles are only validated by hand at each visual gate: a refactor can
-break colours, spacing or typography without any test failing.
-
-Add tests that pin the section's styling under `app-android/src/test/`, so the Innovar flow's
-look cannot regress silently.
+**Resuelto:** `InnovationsStyleRegressionTest` fija bajo Robolectric los tokens tipográficos (`cardTitle` 13 sp bold, `microLabel` 9 sp bold), badges, estados de tarjeta (`OFFER`, `UNAFFORDABLE`, `USED_THIS_PHASE`) y estados del panel (`SHORT_ON_RESOURCES`, `READY`).
 
 - Raised by: maintainer, 2026-10-12, while approving the Innovar flow v2 plan.
-- Scope: the Innovaciones panel and its innovation cards (`DevelopPanels.kt`,
-  `InnovationCardView.kt`).
+- Scope: `InnovationsPanel.kt`, `InnovationCardView.kt`,
+  `app-android/src/test/kotlin/io/kdmtracker/app/ui/InnovationsStyleRegressionTest.kt`.
 
 ## Sin salida visible desde dentro de una campaña
 
