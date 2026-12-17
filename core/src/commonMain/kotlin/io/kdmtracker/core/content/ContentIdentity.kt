@@ -85,6 +85,23 @@ object ContentIdentity {
             "Bone" to ResourceId("bone.monster"),
             "Hide" to ResourceId("hide.monster"),
             "Organ" to ResourceId("organ.monster"),
+            // Gorm resources
+            "Calavera de Gorm" to ResourceId("gorm.calavera_de_gorm"),
+            "Cerebro de Gorm" to ResourceId("gorm.cerebro_de_gorm"),
+            "Corazón Gigante" to ResourceId("gorm.corazon_gigante"),
+            "Costilla Carnosa" to ResourceId("gorm.costilla_carnosa"),
+            "Glándula Ácida" to ResourceId("gorm.glandula_acida"),
+            "Grasa Oscilante" to ResourceId("gorm.grasa_oscilante"),
+            "Hueso Denso" to ResourceId("gorm.hueso_denso"),
+            "Mano Descomunal" to ResourceId("gorm.mano_descomunal"),
+            "Ojo Lechoso" to ResourceId("gorm.ojo_lechoso"),
+            "Piel Gigantesca" to ResourceId("gorm.piel_gigantesca"),
+            "Riñón Gigante" to ResourceId("gorm.rinon_gigante"),
+            "Vértebras Gigantes" to ResourceId("gorm.vertebras_gigantes"),
+            "Gormite" to ResourceId("gorm.gormite"),
+            "Lámpara Natural" to ResourceId("gorm.lampara_natural"),
+            "Revestimiento Estomacal" to ResourceId("gorm.revestimiento_estomacal"),
+            "Tiroides Activa" to ResourceId("gorm.tiroides_activa"),
         )
 
     /**

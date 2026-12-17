@@ -17,6 +17,7 @@ object GormContent {
             bundle =
                 ContentBundle(
                     quarries = listOf("Gorm"),
+                    resources = GormResources.resources,
                     quarryDefinitions =
                         listOf(
                             QuarryDefinition(
