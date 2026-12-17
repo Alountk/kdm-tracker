@@ -161,10 +161,9 @@ fun CatalogueView(
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 acquisitionGroup.chips.forEach { chip ->
-                    val candidate = Acquisition.entries.firstOrNull { it.label == chip.label }
                     AcquisitionChip(
                         chip = chip,
-                        onClick = { candidate?.let(onAcquisition) },
+                        onClick = { chip.acquisition?.let(onAcquisition) },
                     )
                 }
             }
