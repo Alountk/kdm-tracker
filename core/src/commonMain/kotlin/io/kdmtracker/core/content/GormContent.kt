@@ -19,6 +19,7 @@ object GormContent {
             requires = listOf(Core16Content.pack.id),
             bundle =
                 ContentBundle(
+                    innovations = GormInnovationsAndEvents.innovations,
                     quarries = listOf("Gorm"),
                     locations =
                         listOf(
@@ -29,7 +30,10 @@ object GormContent {
                             ),
                         ),
                     resources = GormResources.resources,
+                    fightingArts = GormInnovationsAndEvents.fightingArts,
+                    timeline = GormInnovationsAndEvents.timeline,
                     gear = GormGear.gear,
+                    settlementEvents = GormInnovationsAndEvents.settlementEvents,
                     quarryDefinitions =
                         listOf(
                             QuarryDefinition(

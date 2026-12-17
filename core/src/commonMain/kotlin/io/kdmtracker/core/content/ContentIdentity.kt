@@ -213,6 +213,11 @@ object ContentIdentity {
             // The 1.6 seed names the same two cards in English; same innovations, same ids.
             "Language" to InnovationId("language"),
             "Storytelling" to InnovationId("narracion"),
+            // Gorm innovations
+            "Nigredo" to InnovationId("gorm.nigredo"),
+            "Albedo" to InnovationId("gorm.albedo"),
+            "Citrinitas" to InnovationId("gorm.citrinitas"),
+            "Rubedo" to InnovationId("gorm.rubedo"),
         )
 
     /** The id for an innovation's pre-id display name, or `null` when no content produces that name. */
