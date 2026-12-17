@@ -1,6 +1,9 @@
 package io.kdmtracker.core.content
 
+import io.kdmtracker.core.domain.LocalizedText
+import io.kdmtracker.core.domain.LocationId
 import io.kdmtracker.core.domain.QuarryDefinition
+import io.kdmtracker.core.domain.SettlementLocation
 
 /**
  * The Gorm expansion pack (`gorm`), requiring `core-1.6`.
@@ -17,7 +20,16 @@ object GormContent {
             bundle =
                 ContentBundle(
                     quarries = listOf("Gorm"),
+                    locations =
+                        listOf(
+                            SettlementLocation(
+                                id = LocationId("gormery"),
+                                names = LocalizedText(es = "Gormery", en = "Gormery"),
+                                recipes = GormGear.gormeryRecipes,
+                            ),
+                        ),
                     resources = GormResources.resources,
+                    gear = GormGear.gear,
                     quarryDefinitions =
                         listOf(
                             QuarryDefinition(
