@@ -352,6 +352,27 @@ object ContentIdentity {
             "Yelmo Linterna Oxidado" to GearId("yelmo_linterna_oxidado"),
             "Yelmo Real" to GearId("yelmo_real"),
             "Zanbato" to GearId("zanbato"),
+            // Gorm gear
+            "Daga de Diente Ácido" to GearId("gorm.daga_de_diente_acido"),
+            "Hacha de Gorm" to GearId("gorm.hacha_de_gorm"),
+            "Gran Hacha" to GearId("gorm.gran_hacha"),
+            "Espada Negra" to GearId("gorm.espada_negra"),
+            "Escudo de Nudillos" to GearId("gorm.escudo_de_nudillos"),
+            "Hoja de Costilla" to GearId("gorm.hoja_de_costilla"),
+            "Maza Antidisturbios" to GearId("gorm.maza_antidisturbios"),
+            "Máscara Gormiana" to GearId("gorm.mascara_gormiana"),
+            "Mangas Gormianas" to GearId("gorm.mangas_gormianas"),
+            "Traje Gormiano" to GearId("gorm.traje_gormiano"),
+            "Botas Gormianas" to GearId("gorm.botas_gormianas"),
+            "Traje de Regeneración" to GearId("gorm.traje_de_regeneracion"),
+            "Armadura de Pinchos" to GearId("gorm.armadura_de_pinchos"),
+            "Poción de Poder" to GearId("gorm.pocion_de_poder"),
+            "Poción de Firmeza" to GearId("gorm.pocion_de_firmeza"),
+            "Poción de Curación" to GearId("gorm.pocion_de_curacion"),
+            "Elixir de Vida" to GearId("gorm.elixir_de_vida"),
+            "Poción de Sabiduría" to GearId("gorm.pocion_de_sabiduria"),
+            "Cuerno de Gorm" to GearId("gorm.cuerno_de_gorm"),
+            "Linterna de Pulso" to GearId("gorm.linterna_de_pulso"),
         )
 
     /** The id for a gear's pre-id display name, or `null` when no content produces that name. */
