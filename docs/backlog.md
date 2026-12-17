@@ -77,22 +77,13 @@ Material Symbols TTF's cmap, and runs `pyftsubset --unicodes=… --layout-featur
 - **Resuelto (2026-10-13):** el script está en el repo como
   `tools/fonts/subset_material_symbols.py` con su suite (`b78af0d`).
 
-## Hallazgos informativos de la revisión del catálogo (R3)
+## Hallazgos informativos de la revisión del catálogo (R3, resuelto)
 
-The native review that closed `approved` over the catalogue commits (`review-f848edb3b6e74309`,
-risk + reliability lenses) left two informational, non-blocking findings worth a small follow-up:
-
-- **`R3-FilterChipLabelMatch`** (WARNING) — `InnovationCatalogue.kt` maps an acquisition chip back
-  to its `Acquisition` entry by comparing the *display label*
-  (`Acquisition.entries.firstOrNull { it.label == chip.label }`). A renamed or translated label
-  would make the chip silently inert. Match on the enum name or carry the entry in `CatalogChip`.
-- **`R3-FilterStateNotTestedInUI`** (SUGGESTION) — the catalogue filter state
-  (`acquisition` / `category` in `InnovationsPanel`, `DevelopPanels.kt`) is exercised on the
-  emulator but has no UI-level test asserting the filtered grid.
+**Resuelto:** `CatalogChip` ahora transporta `acquisition: Acquisition?` directamente (eliminando la búsqueda por `chip.label` en `CatalogueView.kt`), y `CatalogueFilterUiTest` cubre el estado de filtrado de adquisición y categoría en Compose UI bajo Robolectric.
 
 - Raised by: native review of `902726a..ec497b2`, closed 2026-10-13.
-- Scope: `app-android/src/main/kotlin/io/kdmtracker/app/ui/settlement/InnovationCatalogue.kt`,
-  `DevelopPanels.kt`, `app-android/src/test/`.
+- Scope: `app-android/src/main/kotlin/io/kdmtracker/app/ui/settlement/InnovationCatalog.kt`,
+  `CatalogueView.kt`, `app-android/src/test/kotlin/io/kdmtracker/app/ui/CatalogueFilterUiTest.kt`.
 
 ## Menores visuales del flujo Innovar (diferidos)
 

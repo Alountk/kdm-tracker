@@ -42,6 +42,7 @@ data class CatalogChip(
     val label: String,
     val count: Int,
     val selected: Boolean,
+    val acquisition: Acquisition? = null,
 )
 
 /** One chip row of the browser. The acquisition group renders first, always. */
@@ -108,6 +109,7 @@ object InnovationCatalog {
                     label = candidate.label,
                     count = inCategory.count { candidate.accepts(it) },
                     selected = candidate == acquisition,
+                    acquisition = candidate,
                 )
             }
         val categoryChips =
