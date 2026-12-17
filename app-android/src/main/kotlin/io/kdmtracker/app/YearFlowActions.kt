@@ -4,6 +4,7 @@ import io.kdmtracker.core.domain.AmbushSide
 import io.kdmtracker.core.domain.HuntStatus
 import io.kdmtracker.core.domain.SettlementPhase
 import io.kdmtracker.core.domain.SettlementRecord
+import io.kdmtracker.core.domain.ShowdownState
 import io.kdmtracker.core.domain.ShowdownStatus
 import io.kdmtracker.core.domain.SurvivorStatus
 import io.kdmtracker.core.rules.FlowContext
@@ -170,11 +171,9 @@ internal class YearFlowActions(
     private fun enterShowdown(ambush: AmbushSide) {
         val onStarvation = repository.record.state.hunt.position == SetUpHunt.STARVATION_INDEX
         val current = repository.record
-        if (current.state.showdown.ambush != ambush) {
-            repository.update(
-                current.copy(state = current.state.copy(showdown = current.state.showdown.copy(ambush = ambush))),
-            )
-        }
+        repository.update(
+            current.copy(state = current.state.copy(showdown = ShowdownState(ambush = ambush))),
+        )
         applyStep(
             returnees = repository.settlement.population,
             context = FlowContext(ruleset = ruleset),
