@@ -5,6 +5,7 @@ import io.kdmtracker.core.domain.Gear
 import io.kdmtracker.core.domain.HuntEvent
 import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.MonsterCard
+import io.kdmtracker.core.domain.QuarryDefinition
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.SettlementEvent
 import io.kdmtracker.core.domain.SettlementLocation
@@ -28,6 +29,7 @@ data class ContentBundle(
     val disorders: List<ContentEntry> = emptyList(),
     val timeline: List<TimelineEntry> = emptyList(),
     val quarries: List<String> = emptyList(),
+    val quarryDefinitions: List<QuarryDefinition> = emptyList(),
     val nemeses: List<String> = emptyList(),
     val nodeMonsters: List<NodeMonster> = emptyList(),
     val gear: List<Gear> = emptyList(),

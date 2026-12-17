@@ -124,6 +124,7 @@ internal class UiStateMapper(
             nemesis = record.currentNemesis(content.timeline),
             monsterCards = content.monsterCardDefinitions,
             quarries = content.quarriesForYear(settlement.lanternYear),
+            quarryDefinitions = content.quarryDefinitions,
             nemeses = content.nemeses,
             huntEvents =
                 record.state.hunt.quarry

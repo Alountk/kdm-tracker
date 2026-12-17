@@ -2,6 +2,7 @@ package io.kdmtracker.app.ui.hunt
 
 import io.kdmtracker.core.domain.HuntSpaceKind
 import io.kdmtracker.core.domain.HuntState
+import io.kdmtracker.core.domain.QuarryDefinition
 
 /**
  * The colour tone a hunt-board space renders in, mirroring the design's per-space anatomy
@@ -49,7 +50,10 @@ data class HuntBoardFrame(
 ) {
     companion object {
         /** Builds the frame for [hunt], naming the range `Casillas 0 - <last>`. */
-        fun from(hunt: HuntState): HuntBoardFrame {
+        fun from(
+            hunt: HuntState,
+            quarryDefinition: QuarryDefinition? = null,
+        ): HuntBoardFrame {
             val last = hunt.spaces.lastIndex
             val spaces =
                 hunt.spaces.mapIndexed { index, space ->
@@ -58,8 +62,8 @@ data class HuntBoardFrame(
                     HuntSpaceView(
                         index = index,
                         icon = markIcon(space.kind, isParty, isBeast),
-                        label = markLabel(space.kind, hunt, isParty, isBeast),
-                        subLabel = markSubLabel(space.kind, hunt, isParty, isBeast),
+                        label = markLabel(space.kind, hunt, isParty, isBeast, quarryDefinition),
+                        subLabel = markSubLabel(space.kind, hunt, isParty, isBeast, quarryDefinition),
                         tone = markTone(space.kind, isParty, isBeast),
                         isParty = isParty,
                         isBeast = isBeast,
@@ -104,6 +108,7 @@ data class HuntBoardFrame(
             hunt: HuntState,
             isParty: Boolean,
             isBeast: Boolean,
+            quarryDefinition: QuarryDefinition?,
         ): String {
             // Fixed spaces always keep their own label — never the party's Grupo.
             val fixed =
@@ -120,19 +125,25 @@ data class HuntBoardFrame(
                 isParty -> "Grupo"
                 kind == HuntSpaceKind.MONSTER -> hunt.quarry ?: "Bestia"
                 // A quarry special-event step is `E. <Animal>` (e.g. `E. León`).
-                kind == HuntSpaceKind.MONSTER_E -> "E. ${quarryAnimal(hunt.quarry)}"
+                kind == HuntSpaceKind.MONSTER_E -> "E. ${quarryAnimal(hunt.quarry, quarryDefinition)}"
                 else -> "Evento"
             }
         }
 
         /** The short Spanish animal for a quarry: `White Lion` → `León`, etc. */
-        private fun quarryAnimal(quarry: String?): String =
-            when (quarry?.trim()) {
+        private fun quarryAnimal(
+            quarry: String?,
+            quarryDefinition: QuarryDefinition? = null,
+        ): String {
+            val fromDefinition = quarryDefinition?.shortName?.takeIf { it.isNotBlank() }
+            if (fromDefinition != null) return fromDefinition
+            return when (quarry?.trim()) {
                 "White Lion" -> "León"
                 "Phoenix" -> "Fénix"
                 "Screaming Antelope" -> "Antílope"
                 else -> quarry ?: "Bestia"
             }
+        }
 
         /**
          * The design's top-right type badge. The **beast wins** over the fixed kind:
@@ -165,6 +176,7 @@ data class HuntBoardFrame(
             hunt: HuntState,
             isParty: Boolean,
             isBeast: Boolean,
+            quarryDefinition: QuarryDefinition?,
         ): String =
             when {
                 isParty -> "Activo"
@@ -172,7 +184,7 @@ data class HuntBoardFrame(
                 kind == HuntSpaceKind.START -> "Inicio"
                 kind == HuntSpaceKind.OVERWHELMING_DARKNESS -> "Divisoria"
                 kind == HuntSpaceKind.STARVATION -> "Desgaste"
-                kind == HuntSpaceKind.MONSTER_E -> "Ojo ${quarryAnimal(hunt.quarry)}" // `Ojo León`
+                kind == HuntSpaceKind.MONSTER_E -> "Ojo ${quarryAnimal(hunt.quarry, quarryDefinition)}" // `Ojo León`
                 else -> "Tablero"
             }
 

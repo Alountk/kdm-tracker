@@ -62,7 +62,13 @@ fun HuntScreen(
     ) {
         QuarryPlinth(state = state, level = hunt.level)
         ExpeditionChips(party = party, onAssignPlayer = onAssignPlayer, players = hunt.players)
-        HuntBoard(hunt = hunt, selectedIndex = selected, onSelectIndex = { selected = it })
+        val quarryDefinition = state.quarryDefinitions.firstOrNull { it.name == hunt.quarry }
+        HuntBoard(
+            hunt = hunt,
+            selectedIndex = selected,
+            onSelectIndex = { selected = it },
+            quarryDefinition = quarryDefinition,
+        )
         HuntEventCard(
             space = hunt.spaces.getOrElse(selected) { HuntSpace() },
             index = selected,
