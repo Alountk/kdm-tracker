@@ -27,6 +27,7 @@ object GormContent {
                             ),
                         ),
                     nodeMonsters = listOf(NodeMonster("Gorm", MonsterNode.NQ1)),
+                    huntEvents = GormHuntEvents.events,
                     monsterCards = GormMonsters.cards,
                 ),
         )
