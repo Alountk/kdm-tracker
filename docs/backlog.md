@@ -275,3 +275,17 @@ superviviente). Tests en `PhaseGuardsTest`.
 
 - Raised by: tests de flujo de supervivientes (`SurvivorRulesFlowTest.retiredSurvivorCannotDepartOnAHunt`).
 - Scope: `core/.../usecase/MarkDeparting.kt`, `app-android/src/test/.../SurvivorRulesFlowTest.kt`.
+
+## Reglas específicas del Gorm (Track 4 E5)
+
+Implementado en `ApplyShowdownVictoryRewards` y cubierto en `GormRulesFlowTest`: la primera victoria contra el Gorm desbloquea `Gormery`, `Gormchymist` y `Nigredo`, y derrotar al Gorm con `Canto de los Valientes` retira `Clima Gorm` del siguiente Año Linterna.
+
+Pendiente (eventos/mecánicas de mesa que no mutan automáticamente el libro de registro salvo anotación manual):
+
+- **La Cueva Fétida (Nivel 2):** tiradas de *Acercarse a la Cueva* y *Salida a Ciegas*.
+- **La Marcha Final (Nivel 3):** elección del *Cebo del Viejo Gorm* y tablas *Digerido* / *Tímida Entrada*.
+- **Horror Fundido:** evento al morir por *Mordisco Ancestral* (tabla *Testigos* y bonificación por *Cerámica*).
+- **Arcadas (Retch) y Zona de Vómito:** resolución espacial sobre el tablero físico.
+
+- Raised by: Track 4 E5 (asimilación de reglas de Gorm).
+- Scope: `core/.../usecase/ApplyShowdownVictoryRewards.kt`, `app-android/.../YearFlowActions.kt`, `app-android/src/test/.../GormRulesFlowTest.kt`.

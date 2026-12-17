@@ -14,6 +14,7 @@ import io.kdmtracker.core.rules.PhaseStep
 import io.kdmtracker.core.rules.StepResult
 import io.kdmtracker.core.usecase.AdvanceStep
 import io.kdmtracker.core.usecase.AdvanceTimeline
+import io.kdmtracker.core.usecase.ApplyShowdownVictoryRewards
 import io.kdmtracker.core.usecase.ClearShowdown
 import io.kdmtracker.core.usecase.GainEndeavors
 import io.kdmtracker.core.usecase.RecordDeaths
@@ -208,7 +209,13 @@ internal class YearFlowActions(
         val wasPrologue = repository.record.state.showdown.level == 0
         when (val result = SetShowdownOutcome.run(repository.record, status)) {
             is StepResult.Ok -> {
-                repository.update(result.value)
+                val updated =
+                    if (status == ShowdownStatus.VICTORY) {
+                        ApplyShowdownVictoryRewards.run(result.value, repository.catalog)
+                    } else {
+                        result.value
+                    }
+                repository.update(updated)
                 if (status == ShowdownStatus.DEFEAT && wasPrologue) {
                     val living = repository.settlement.population
                     if (living > 0) applyResult(RecordDeaths.run(repository.record, living))
