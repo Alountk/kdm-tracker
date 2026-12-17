@@ -152,6 +152,7 @@ class PackRegistry(
                 listOf(
                     RegisteredPack(Core16Content.pack, base = true),
                     RegisteredPack(Legacy15Content.pack, base = true),
+                    RegisteredPack(GormContent.pack),
                 ),
                 ExpansionRelations.chart,
             )

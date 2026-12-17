@@ -1,0 +1,33 @@
+package io.kdmtracker.core.content
+
+import io.kdmtracker.core.domain.QuarryDefinition
+
+/**
+ * The Gorm expansion pack (`gorm`), requiring `core-1.6`.
+ *
+ * Replaces `White Lion` on [MonsterNode.NQ1] when selected.
+ */
+object GormContent {
+    val pack: ContentPack =
+        ContentPack(
+            id = "gorm",
+            version = "1.0",
+            name = "Gorm",
+            requires = listOf(Core16Content.pack.id),
+            bundle =
+                ContentBundle(
+                    quarries = listOf("Gorm"),
+                    quarryDefinitions =
+                        listOf(
+                            QuarryDefinition(
+                                name = "Gorm",
+                                shortName = "Gorm",
+                                monsterEventIndices = listOf(1, 2, 5, 9, 10),
+                                beastHomeByLevel = mapOf(1 to 4, 2 to 7, 3 to 11),
+                            ),
+                        ),
+                    nodeMonsters = listOf(NodeMonster("Gorm", MonsterNode.NQ1)),
+                    monsterCards = GormMonsters.cards,
+                ),
+        )
+}

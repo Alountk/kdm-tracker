@@ -27,11 +27,11 @@ class PackRegistryTest {
     }
 
     @Test
-    fun theShippedRegistryCarriesTheTwoCorePacksAsBaseAndNoExpansion() {
+    fun theShippedRegistryCarriesTheTwoCorePacksAsBaseAndGormAsOptional() {
         val shipped = PackRegistry.shipped
 
         assertEquals(listOf(Core16Content.pack.id, Legacy15Content.pack.id), shipped.baseIds)
-        assertTrue(shipped.optional.isEmpty())
+        assertEquals(listOf(GormContent.pack.id), shipped.optional.map { it.id })
     }
 
     @Test
