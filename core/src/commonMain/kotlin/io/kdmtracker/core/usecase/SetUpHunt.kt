@@ -4,6 +4,7 @@ import io.kdmtracker.core.domain.HuntSpace
 import io.kdmtracker.core.domain.HuntSpaceKind
 import io.kdmtracker.core.domain.HuntState
 import io.kdmtracker.core.domain.HuntStatus
+import io.kdmtracker.core.domain.QuarryDefinition
 import io.kdmtracker.core.domain.SettlementRecord
 import io.kdmtracker.core.rules.StepResult
 
@@ -30,24 +31,32 @@ object SetUpHunt {
     const val STARVATION_INDEX = BOARD_SPACES - 1
 
     /**
-     * The quarry's monster-event (`E`) spaces — md `25_tableros` section 2, 0-based indices 0-12.
+     * Fallback quarry layouts when [run] is called without a [QuarryDefinition] from the catalog
+     * (for example in unit tests that do not compose a pack).
      */
-    private val MONSTER_EVENT_INDICES =
+    private val CORE_QUARRIES =
         mapOf(
-            "White Lion" to listOf(1, 2, 5, 8, 9),
-            "Phoenix" to listOf(1, 4, 7, 9),
-            "Screaming Antelope" to listOf(1, 2, 7, 9),
-        )
-
-    /**
-     * Per-quarry, per-level beast starting-space index (md section 2, 0-based 0-12):
-     * White Lion L1/L2/L3 = 4/7/11; Phoenix = 5/8/11; Screaming Antelope = 4/8/10.
-     */
-    private val BEAST_HOME_BY_LEVEL =
-        mapOf(
-            "White Lion" to mapOf(1 to 4, 2 to 7, 3 to 11),
-            "Phoenix" to mapOf(1 to 5, 2 to 8, 3 to 11),
-            "Screaming Antelope" to mapOf(1 to 4, 2 to 8, 3 to 10),
+            "White Lion" to
+                QuarryDefinition(
+                    name = "White Lion",
+                    shortName = "León",
+                    monsterEventIndices = listOf(1, 2, 5, 8, 9),
+                    beastHomeByLevel = mapOf(1 to 4, 2 to 7, 3 to 11),
+                ),
+            "Phoenix" to
+                QuarryDefinition(
+                    name = "Phoenix",
+                    shortName = "Fénix",
+                    monsterEventIndices = listOf(1, 4, 7, 9),
+                    beastHomeByLevel = mapOf(1 to 5, 2 to 8, 3 to 11),
+                ),
+            "Screaming Antelope" to
+                QuarryDefinition(
+                    name = "Screaming Antelope",
+                    shortName = "Antílope",
+                    monsterEventIndices = listOf(1, 2, 7, 9),
+                    beastHomeByLevel = mapOf(1 to 4, 2 to 8, 3 to 10),
+                ),
         )
 
     /**
@@ -59,6 +68,7 @@ object SetUpHunt {
         quarry: String,
         level: Int,
         players: Int,
+        definition: QuarryDefinition? = null,
     ): StepResult<SettlementRecord> {
         if (quarry.isBlank()) {
             return StepResult.Blocked("unknown quarry")
@@ -69,19 +79,21 @@ object SetUpHunt {
         if (players !in 1..4) {
             return StepResult.Blocked("invalid players")
         }
-        val monsterEventIndices = MONSTER_EVENT_INDICES[quarry.trim()].orEmpty()
+        val trimmed = quarry.trim()
+        val resolved = definition ?: CORE_QUARRIES[trimmed]
+        val monsterEventIndices = resolved?.monsterEventIndices.orEmpty()
         val spaces =
             List(BOARD_SPACES) { index ->
                 HuntSpace(kind = layoutKind(index, monsterEventIndices))
             }
         val hunt =
             HuntState(
-                quarry = quarry.trim(),
+                quarry = trimmed,
                 level = level,
                 players = players,
                 spaces = spaces,
                 position = 0,
-                monsterPosition = BEAST_HOME_BY_LEVEL[quarry.trim()]?.get(level) ?: STARVATION_INDEX,
+                monsterPosition = resolved?.beastHomeByLevel?.get(level) ?: STARVATION_INDEX,
                 status = HuntStatus.ACTIVE,
             )
         return StepResult.Ok(record.copy(state = record.state.copy(hunt = hunt)))

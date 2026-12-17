@@ -5,6 +5,7 @@ import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.InnovationId
 import io.kdmtracker.core.domain.LocalizedText
 import io.kdmtracker.core.domain.LocationId
+import io.kdmtracker.core.domain.QuarryDefinition
 import io.kdmtracker.core.domain.ResourceCategory
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.ResourceId
@@ -203,6 +204,27 @@ object Core16Content {
                             ),
                         ),
                     timeline = Timeline.core16().entries,
+                    quarryDefinitions =
+                        listOf(
+                            QuarryDefinition(
+                                name = "White Lion",
+                                shortName = "León",
+                                monsterEventIndices = listOf(1, 2, 5, 8, 9),
+                                beastHomeByLevel = mapOf(1 to 4, 2 to 7, 3 to 11),
+                            ),
+                            QuarryDefinition(
+                                name = "Phoenix",
+                                shortName = "Fénix",
+                                monsterEventIndices = listOf(1, 4, 7, 9),
+                                beastHomeByLevel = mapOf(1 to 5, 2 to 8, 3 to 11),
+                            ),
+                            QuarryDefinition(
+                                name = "Screaming Antelope",
+                                shortName = "Antílope",
+                                monsterEventIndices = listOf(1, 2, 7, 9),
+                                beastHomeByLevel = mapOf(1 to 4, 2 to 8, 3 to 10),
+                            ),
+                        ),
                     nodeMonsters =
                         listOf(
                             NodeMonster("White Lion", MonsterNode.NQ1),

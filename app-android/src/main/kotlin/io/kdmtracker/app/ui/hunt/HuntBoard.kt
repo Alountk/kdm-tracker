@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import io.kdmtracker.app.ui.Symbol
 import io.kdmtracker.app.ui.theme.KdmPalette
 import io.kdmtracker.core.domain.HuntState
+import io.kdmtracker.core.domain.QuarryDefinition
 
 /**
  * The 13-space hunt board, rebuilt 1:1 from the Stitch design: a horizontal track of stone cells
@@ -48,8 +49,9 @@ fun HuntBoard(
     hunt: HuntState,
     selectedIndex: Int,
     onSelectIndex: (Int) -> Unit,
+    quarryDefinition: QuarryDefinition? = null,
 ) {
-    val frame = HuntBoardFrame.from(hunt)
+    val frame = HuntBoardFrame.from(hunt, quarryDefinition)
 
     Column(
         modifier =

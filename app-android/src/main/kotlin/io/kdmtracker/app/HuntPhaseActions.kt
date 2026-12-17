@@ -23,7 +23,8 @@ internal class HuntPhaseActions(
         level: Int,
         players: Int,
     ) {
-        applyResult(SetUpHunt.run(repository.record, quarry, level, players))
+        val definition = content.quarryDefinitionFor(quarry.trim())
+        applyResult(SetUpHunt.run(repository.record, quarry, level, players, definition))
     }
 
     fun markSpaceKind(

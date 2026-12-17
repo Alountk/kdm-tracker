@@ -9,6 +9,7 @@ import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.LocalizedText
 import io.kdmtracker.core.domain.Modifier
 import io.kdmtracker.core.domain.MonsterCard
+import io.kdmtracker.core.domain.QuarryDefinition
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.SettlementEvent
 import io.kdmtracker.core.domain.SettlementLocation
@@ -84,8 +85,15 @@ data class ContentCatalog(
     val fightingArts: List<String> = fightingArtDefinitions.map { it.name }.sorted()
     val disorders: List<String> = disorderDefinitions.map { it.name }.sorted()
     val settlementEvents: List<String> = settlementEventDefinitions.map { it.name }.sorted()
+    val quarryDefinitions: List<QuarryDefinition> =
+        mergeDefinition(packs.flatMap { it.bundle.quarryDefinitions }) { it.name }
+    private val nodeMonsterNames: Set<String> = nodeMonsters.mapTo(mutableSetOf()) { it.name }
     val quarries: List<String> =
-        (packs.flatMap { it.bundle.quarries } + occupants.filterKeys { it.quarry }.values).distinct().sorted()
+        (
+            packs.flatMap { it.bundle.quarries } +
+                quarryDefinitions.filter { !it.isNemesis && it.name !in nodeMonsterNames }.map { it.name } +
+                occupants.filterKeys { it.quarry }.values
+        ).distinct().sorted()
     val nemeses: List<String> =
         (packs.flatMap { it.bundle.nemeses } + occupants.filterKeys { !it.quarry }.values).distinct().sorted()
 
@@ -106,6 +114,9 @@ data class ContentCatalog(
         definitions: List<T>,
         name: (T) -> String,
     ): List<T> = definitions.sortedBy(name).distinctBy(name)
+
+    /** The [QuarryDefinition] named [name], or `null` if no enabled pack declares it. */
+    fun quarryDefinitionFor(name: String): QuarryDefinition? = quarryDefinitions.firstOrNull { it.name == name }
 
     /**
      * The definition whose Spanish **or** English name is [name], or `null`.

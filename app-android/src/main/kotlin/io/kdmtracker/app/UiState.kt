@@ -7,6 +7,7 @@ import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.MilestoneId
 import io.kdmtracker.core.domain.MonsterCard
 import io.kdmtracker.core.domain.PrincipleCategory
+import io.kdmtracker.core.domain.QuarryDefinition
 import io.kdmtracker.core.domain.ResourceDefinition
 import io.kdmtracker.core.domain.SettlementEvent
 import io.kdmtracker.core.domain.SettlementLocation
@@ -111,6 +112,7 @@ data class UiState(
     val survivors: List<Survivor> = emptyList(),
     val hunt: HuntState? = null,
     val quarries: List<String> = emptyList(),
+    val quarryDefinitions: List<QuarryDefinition> = emptyList(),
     val nemeses: List<String> = emptyList(),
     val huntEvents: List<HuntEvent> = emptyList(),
     val showdown: ShowdownState? = null,
