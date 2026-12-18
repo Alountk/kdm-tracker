@@ -83,3 +83,38 @@ paths are embedded, so re-running a script over unchanged inputs is **byte-ident
 See [`tools/content-ingest/README.md`](../tools/content-ingest/README.md) for the exact
 re-run commands, the parsing model, and the known gaps (image-only card decks, the
 secret-arts deck, dropped cost-icon glyphs).
+
+### Adding a new expansion (checklist)
+
+Follow this sequence (piloted with `gorm` in Track 4) for every new expansion pack:
+
+1. **Source files & reviewed intermediate (E3):** Place the raw PDFs under
+   `external-assets/expansiones/<pack-id>/` (git-ignored) and maintain one Markdown transcription
+   `<pack-id>.md` next to them. Verify every section (including hunt-board strips and deployment
+   diagrams) against the PDF pages and record the verification notes in the Markdown before
+   ingesting anything.
+2. **Pack identity & `requires`:** Choose the canonical `<pack-id>` matching `ExpansionRelations`
+   and `MonsterNode` (`nodes-official.md`), declare `requires = listOf(Core16Content.pack.id)` (or
+   any additional prerequisite packs), and register the pack as optional in `PackRegistry.shipped`
+   with `PackRegistryTest` updated.
+3. **Content kinds (one PR per kind, ~400-line budget):** Namespace every entity id under
+   `<pack-id>.*` and register legacy display-name bridges in `ContentIdentity` (`ContentIdentityTest`
+   verifies every name resolves):
+   - Quarry/nemesis `QuarryDefinition`, `NodeMonster`, and `MonsterCard`s (`BASIC_ACTION`, `AI`
+     with ranks `B`/`A`/`L`/`S`, `HIT_LOCATION`).
+   - Monster `HuntEvent`s (`HuntEventKind.MONSTER`).
+   - Monster and strange `ResourceDefinition`s (`source = "<Monster>"`).
+   - `Gear` definitions and `GearRecipe`s on the expansion's `SettlementLocation`s.
+   - `Innovation`s, `ContentEntry` fighting arts/disorders, `SettlementEvent`s, and `TimelineEntry`
+     items.
+   Each PR must include a `ContentCatalogComposer.compose` test verifying the pack composes cleanly
+   with the core packs.
+4. **Rules beyond data (E5):** Review the verified rulebook sections for mechanics that mutate
+   settlement, hunt, showdown, or timeline state (for example, first-victory location/innovation
+   unlocks or innovation-driven timeline removals). Write each rule as a failing test against the
+   real `LanternYearController`, implement the use case/hook, and record tabletop-only mechanics in
+   `docs/backlog.md`.
+5. **End-to-end flow test (E6):** Add a controller flow test (modeled on `GormRulesFlowTest`) that
+   enables the expansion pack, verifies node replacement (`PackRegistry.contests` and
+   `quarriesForYear`), sets up and completes a Hunt and Showdown with the new quarry/nemesis, and
+   asserts all expansion-specific state transitions.
