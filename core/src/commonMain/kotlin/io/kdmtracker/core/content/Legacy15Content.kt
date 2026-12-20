@@ -3,6 +3,7 @@ package io.kdmtracker.core.content
 import io.kdmtracker.core.content.generated.Core15FightingArts
 import io.kdmtracker.core.content.generated.Core15Gear
 import io.kdmtracker.core.content.generated.Core15HuntEvents
+import io.kdmtracker.core.content.generated.Core15HuntTableEvents
 import io.kdmtracker.core.content.generated.Core15Innovations
 import io.kdmtracker.core.content.generated.Core15Locations
 import io.kdmtracker.core.content.generated.Core15Monsters
@@ -40,6 +41,7 @@ object Legacy15Content {
                     disorders = Core15FightingArts.bundle.disorders,
                     settlementEvents = Core15SettlementEvents.bundle.settlementEvents,
                     huntEvents = Core15HuntEvents.bundle.huntEvents,
+                    huntTableEvents = Core15HuntTableEvents.bundle.huntTableEvents,
                     monsterCards = Core15Monsters.bundle.monsterCards,
                 ),
         )
