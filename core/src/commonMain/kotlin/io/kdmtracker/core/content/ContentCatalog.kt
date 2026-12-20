@@ -5,6 +5,7 @@ import io.kdmtracker.core.domain.Gear
 import io.kdmtracker.core.domain.GearId
 import io.kdmtracker.core.domain.HuntEvent
 import io.kdmtracker.core.domain.HuntEventKind
+import io.kdmtracker.core.domain.HuntTableEvent
 import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.LocalizedText
 import io.kdmtracker.core.domain.Modifier
@@ -52,6 +53,11 @@ data class ContentCatalog(
         mergeDefinition(packs.flatMap { it.bundle.settlementEvents }) { it.name }
     val huntEventDefinitions: List<HuntEvent> =
         mergeDefinition(packs.flatMap { it.bundle.huntEvents }) { it.name }
+    val huntTableEvents: List<HuntTableEvent> =
+        packs
+            .flatMap { it.bundle.huntTableEvents }
+            .distinctBy { it.number }
+            .sortedBy { it.number }
     val monsterCardDefinitions: List<MonsterCard> =
         mergeDefinition(packs.flatMap { it.bundle.monsterCards }) { "${it.monster}|${it.kind}|${it.name}" }
     val gearDefinitions: List<Gear> =
@@ -163,6 +169,9 @@ data class ContentCatalog(
 
     /** The showdown cards (AI, Basic Action, hit locations) for [monster]. */
     fun monsterCardsFor(monster: String): List<MonsterCard> = monsterCardDefinitions.filter { it.monster == monster }
+
+    /** The d100 Hunt Event Table entry for [roll] (`1..100`), or `null` when not present. */
+    fun huntTableEventFor(roll: Int): HuntTableEvent? = huntTableEvents.firstOrNull { it.number == roll }
 }
 
 /**

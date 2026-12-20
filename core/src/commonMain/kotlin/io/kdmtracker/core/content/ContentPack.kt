@@ -3,6 +3,7 @@ package io.kdmtracker.core.content
 import io.kdmtracker.core.domain.ContentEntry
 import io.kdmtracker.core.domain.Gear
 import io.kdmtracker.core.domain.HuntEvent
+import io.kdmtracker.core.domain.HuntTableEvent
 import io.kdmtracker.core.domain.Innovation
 import io.kdmtracker.core.domain.MonsterCard
 import io.kdmtracker.core.domain.QuarryDefinition
@@ -35,6 +36,7 @@ data class ContentBundle(
     val gear: List<Gear> = emptyList(),
     val settlementEvents: List<SettlementEvent> = emptyList(),
     val huntEvents: List<HuntEvent> = emptyList(),
+    val huntTableEvents: List<HuntTableEvent> = emptyList(),
     val monsterCards: List<MonsterCard> = emptyList(),
 )
 
