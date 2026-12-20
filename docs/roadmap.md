@@ -3,7 +3,7 @@
 One page: what the Stitch designs still owe the app, in the order to build it. Updated as
 slices land. `docs/backlog.md` keeps the small deferred items; this file keeps the program.
 
-## Where we are (2026-10-30)
+## Where we are (2026-12-20)
 
 The design program is "apply the Stitch design to the screens", in two parts plus a screen
 program. All of Part A is merged.
@@ -14,8 +14,8 @@ program. All of Part A is merged.
 | **Part B** — content identity (4 slices) | S1 resources (#31), S2 locations/gear/innovations (#32), S3 resource grid (#64) | ✅ S1–S3 done; S4 (language selector) moved to the backlog |
 | **Screens 1:1** — rebuild each designed screen | Asentamiento (#33 + Part A, step bodies #58–#59), Supervivientes (#37), Caza (#38–#41, #57), Enfrentamiento (#61–#62) | ✅ all four screens done |
 | Foundation | Atramentum theme (slice 4), app shell (slice 5) | ✅ done |
-| **Game flow tests** — the lantern year against the rulebook | settlement phase (#66–#69), hunt phase (#70–#73) | ✅ done; the ambush kinds are the one rule left in `docs/backlog.md` |
-| **Expansions** (Track 4) | Gorm first | 📋 planned, nothing built |
+| **Game flow tests** — domain + Compose UI | settlement, hunt, showdown, survivor, develop/principles, milestones, full LY (#66–#98) | ✅ done |
+| **Expansions** (Track 4) | Gorm pilot (E1–E6) | ✅ Gorm E1–E6 done (#101–#109); next expansions follow checklist in `docs/content-packs.md` |
 
 Design sources (Stitch project `4909212909494507782`):
 
@@ -101,13 +101,12 @@ From `docs/superpowers/specs/2026-10-10-content-identity-design.md`:
 From `docs/backlog.md` — no screen work, but they close review debt:
 
 1. **Innovar colours** — decide board fidelity vs `KdmPalette` folding (pinned by `KdmThemeTest`).
-2. **Visual regression tests** for the Innovaciones styles (only validated by hand at gates today).
-3. **R3 findings** — `FilterChipLabelMatch` (match on enum, not display label) + a UI test for
-   the catalogue filter state.
+2. **Visual regression tests** ✅ done (`InnovationsStyleRegressionTest`, #100).
+3. **R3 findings** ✅ done (`CatalogChip.acquisition` + `CatalogueFilterUiTest`, #99).
 4. **Two visual minors** (Innovar surface, each with its own emulator gate): `costChip` mixes
    effort with resource initials; the steal row's alignment drifts from the board.
 
-## Track 4 — expansions
+## Track 4 — expansions ✅ Gorm pilot done
 
 How to bring an expansion into the app. Gorm is the pilot because its files are already in
 `external-assets/expansiones/gorm/` (`Reglamento_gorm.pdf`, 14 pages; `Cartas_gorm.pdf`, 16 pages).
