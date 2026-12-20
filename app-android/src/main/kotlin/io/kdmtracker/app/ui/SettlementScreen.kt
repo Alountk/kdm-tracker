@@ -1,5 +1,12 @@
 package io.kdmtracker.app.ui
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -177,26 +184,43 @@ private fun SettlementCockpit(
                 }
             }
 
-            frame?.let { StepFrameHeader(model = it) }
+            AnimatedContent(
+                targetState = state.currentStep,
+                transitionSpec = {
+                    val forward = targetState >= initialState
+                    (
+                        fadeIn(tween(180)) +
+                            slideInHorizontally(tween(200)) { if (forward) it / 8 else -it / 8 }
+                    ).togetherWith(
+                        fadeOut(tween(140)) +
+                            slideOutHorizontally(tween(160)) { if (forward) -it / 10 else it / 10 },
+                    )
+                },
+                label = "settlementStepTransition",
+            ) { _ ->
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    frame?.let { StepFrameHeader(model = it) }
 
-            body()
+                    body()
 
-            state.lastTransition?.let { transition ->
-                Text(
-                    text = transition,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+                    state.lastTransition?.let { transition ->
+                        Text(
+                            text = transition,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
 
-            // The design puts the actions at the END of the step's content, not in a pinned bar.
-            frame?.let {
-                StepFrameFooter(
-                    model = it,
-                    endeavors = state.endeavors,
-                    onAdvance = onAdvance,
-                    onRestore = {},
-                )
+                    // The design puts the actions at the END of the step's content, not in a pinned bar.
+                    frame?.let {
+                        StepFrameFooter(
+                            model = it,
+                            endeavors = state.endeavors,
+                            onAdvance = onAdvance,
+                            onRestore = {},
+                        )
+                    }
+                }
             }
         }
     }

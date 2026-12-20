@@ -1,6 +1,8 @@
 package io.kdmtracker.app
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -101,31 +103,43 @@ fun KdmTrackerApp(
                 when {
                     current == null && error != null -> LoadFailure(error)
                     current == null -> Loading()
-                    else ->
-                        when (current.screen) {
-                            Screen.Home ->
-                                HomeScreen(
-                                    cards = homeCards,
-                                    onSelect = viewModel::select,
-                                    onCreate = viewModel::create,
-                                    newSettlementName = newSettlementName,
-                                    onNewSettlementName = { newSettlementName = it },
-                                    error = actionError,
-                                    expansions = expansions,
-                                )
-                            Screen.Account -> {
-                                BackHandler { viewModel.closeAccount() }
-                                AccountScreen(
-                                    syncState = syncState,
-                                    onSignIn = viewModel::signIn,
-                                    onSignOut = viewModel::signOut,
-                                    onSync = viewModel::syncNow,
-                                    onClose = viewModel::closeAccount,
-                                    error = signInError,
-                                )
+                    else -> {
+                        val topBucket =
+                            when (current.screen) {
+                                Screen.Home, Screen.Account -> current.screen
+                                else -> Screen.Settlement
                             }
-                            else -> InCampaignScreen(state = current, viewModel = viewModel)
+                        Crossfade(
+                            targetState = topBucket,
+                            animationSpec = tween(durationMillis = 220),
+                            label = "topScreenTransition",
+                        ) { bucket ->
+                            when (bucket) {
+                                Screen.Home ->
+                                    HomeScreen(
+                                        cards = homeCards,
+                                        onSelect = viewModel::select,
+                                        onCreate = viewModel::create,
+                                        newSettlementName = newSettlementName,
+                                        onNewSettlementName = { newSettlementName = it },
+                                        error = actionError,
+                                        expansions = expansions,
+                                    )
+                                Screen.Account -> {
+                                    BackHandler { viewModel.closeAccount() }
+                                    AccountScreen(
+                                        syncState = syncState,
+                                        onSignIn = viewModel::signIn,
+                                        onSignOut = viewModel::signOut,
+                                        onSync = viewModel::syncNow,
+                                        onClose = viewModel::closeAccount,
+                                        error = signInError,
+                                    )
+                                }
+                                else -> InCampaignScreen(state = current, viewModel = viewModel)
+                            }
                         }
+                    }
                 }
             }
         }
@@ -152,59 +166,75 @@ private fun InCampaignScreen(
         onSelectStep = { act { flow.selectStep(it) } },
         onDiscardForStarvation = { act { settlement.discardForStarvation(it) } },
     ) {
-        when (state.screen) {
-            Screen.Settlement ->
-                SettlementScreen(
-                    state = state,
-                    onAdvance = { act { flow.advance() } },
-                    onPrevious = { act { flow.previous() } },
-                    onSelectStep = { act { flow.selectStep(it) } },
-                    onInnovate = { act { settlement.innovate(it) } },
-                    onBuild = { act { settlement.build(it) } },
-                    onAddResource = { act { settlement.addResource(it) } },
-                    onCraft = { location, gear -> act { settlement.craft(location, gear) } },
-                    onRecordDeaths = { act { settlement.recordDeaths(it) } },
-                    onChoosePrinciple = { category, label -> act { settlement.choosePrinciple(category, label) } },
-                    onResolveMilestone = { act { settlement.resolveMilestone(it) } },
-                    onHealSurvivors = { act { survivors.healSurvivors() } },
-                    onDepartingChange = { act { survivors.markDeparting(it) } },
-                    onAssignGear = { survivorId, gearName -> act { survivors.assignGear(survivorId, gearName) } },
-                    onUnassignGear = { survivorId, gearName -> act { survivors.unassignGear(survivorId, gearName) } },
-                )
-            // The design's Supervivientes tab is the paged survivor sheet: one survivor at a
-            // time with a cycling prev button, no roster list.
-            Screen.Survivors ->
-                SurvivorsScreen(
-                    state = state,
-                    onSave = { act { survivors.updateSurvivor(it) } },
-                    onAssignGear = { survivorId, gearName -> act { survivors.assignGear(survivorId, gearName) } },
-                    onUnassignGear = { survivorId, gearName -> act { survivors.unassignGear(survivorId, gearName) } },
-                )
-            Screen.Hunt ->
-                HuntScreen(
-                    state = state,
-                    onSetUpHunt = { quarry, level, players -> act { hunt.setUpHunt(quarry, level, players) } },
-                    onAssignPlayer = { survivorId, player -> act { hunt.assignPlayer(survivorId, player) } },
-                    onMarkSpaceKind = { index, kind -> act { hunt.markSpaceKind(index, kind) } },
-                    onResolveDrawnEvent = { act { hunt.resolveDrawnEvent() } },
-                    onEditHuntRoll = { index, roll -> act { hunt.editHuntRoll(index, roll) } },
-                    onAdvanceHunt = { act { hunt.advanceHunt() } },
-                    onMoveMonster = { act { hunt.moveMonster() } },
-                    onRetreatMonster = { act { hunt.retreatMonster() } },
-                    onFinishHunt = { act { flow.finishHunt(it) } },
-                )
-            Screen.Showdown ->
-                ShowdownScreen(
-                    state = state,
-                    onSetUpShowdown = { monster, level, deck -> act { showdown.setUpShowdown(monster, level, deck) } },
-                    onDrawShowdownCard = { act { showdown.drawShowdownCard() } },
-                    onWoundMonster = { act { showdown.woundMonster() } },
-                    onHealMonster = { act { showdown.healMonster() } },
-                    onGrantHuntXp = { act { showdown.grantHuntXp(it) } },
-                    onRecordDeaths = { act { settlement.recordDeaths(it) } },
-                    onFinishShowdown = { act { flow.finishShowdown(it) } },
-                )
-            else -> Unit
+        Crossfade(
+            targetState = state.screen,
+            animationSpec = tween(durationMillis = 180),
+            label = "tabTransition",
+        ) { screen ->
+            when (screen) {
+                Screen.Settlement ->
+                    SettlementScreen(
+                        state = state,
+                        onAdvance = { act { flow.advance() } },
+                        onPrevious = { act { flow.previous() } },
+                        onSelectStep = { act { flow.selectStep(it) } },
+                        onInnovate = { act { settlement.innovate(it) } },
+                        onBuild = { act { settlement.build(it) } },
+                        onAddResource = { act { settlement.addResource(it) } },
+                        onCraft = { location, gear -> act { settlement.craft(location, gear) } },
+                        onRecordDeaths = { act { settlement.recordDeaths(it) } },
+                        onChoosePrinciple = { category, label -> act { settlement.choosePrinciple(category, label) } },
+                        onResolveMilestone = { act { settlement.resolveMilestone(it) } },
+                        onHealSurvivors = { act { survivors.healSurvivors() } },
+                        onDepartingChange = { act { survivors.markDeparting(it) } },
+                        onAssignGear = { survivorId, gearName ->
+                            act { survivors.assignGear(survivorId, gearName) }
+                        },
+                        onUnassignGear = { survivorId, gearName ->
+                            act { survivors.unassignGear(survivorId, gearName) }
+                        },
+                    )
+                // The design's Supervivientes tab is the paged survivor sheet: one survivor at a
+                // time with a cycling prev button, no roster list.
+                Screen.Survivors ->
+                    SurvivorsScreen(
+                        state = state,
+                        onSave = { act { survivors.updateSurvivor(it) } },
+                        onAssignGear = { survivorId, gearName ->
+                            act { survivors.assignGear(survivorId, gearName) }
+                        },
+                        onUnassignGear = { survivorId, gearName ->
+                            act { survivors.unassignGear(survivorId, gearName) }
+                        },
+                    )
+                Screen.Hunt ->
+                    HuntScreen(
+                        state = state,
+                        onSetUpHunt = { quarry, level, players -> act { hunt.setUpHunt(quarry, level, players) } },
+                        onAssignPlayer = { survivorId, player -> act { hunt.assignPlayer(survivorId, player) } },
+                        onMarkSpaceKind = { index, kind -> act { hunt.markSpaceKind(index, kind) } },
+                        onResolveDrawnEvent = { act { hunt.resolveDrawnEvent() } },
+                        onEditHuntRoll = { index, roll -> act { hunt.editHuntRoll(index, roll) } },
+                        onAdvanceHunt = { act { hunt.advanceHunt() } },
+                        onMoveMonster = { act { hunt.moveMonster() } },
+                        onRetreatMonster = { act { hunt.retreatMonster() } },
+                        onFinishHunt = { act { flow.finishHunt(it) } },
+                    )
+                Screen.Showdown ->
+                    ShowdownScreen(
+                        state = state,
+                        onSetUpShowdown = { monster, level, deck ->
+                            act { showdown.setUpShowdown(monster, level, deck) }
+                        },
+                        onDrawShowdownCard = { act { showdown.drawShowdownCard() } },
+                        onWoundMonster = { act { showdown.woundMonster() } },
+                        onHealMonster = { act { showdown.healMonster() } },
+                        onGrantHuntXp = { act { showdown.grantHuntXp(it) } },
+                        onRecordDeaths = { act { settlement.recordDeaths(it) } },
+                        onFinishShowdown = { act { flow.finishShowdown(it) } },
+                    )
+                else -> Unit
+            }
         }
     }
 }
