@@ -324,7 +324,13 @@ class LanternYearViewModel(
     fun mutate(block: LanternYearController.() -> Unit) {
         workScope.launch(dispatcher) {
             val loaded = components.get() ?: return@launch
+            val beforePhase = loaded.controller.state.value.phase
             loaded.controller.block()
+            val after = loaded.controller.state.value
+            if (after.phase != beforePhase) {
+                shellTab = ShellTab.initialFor(after.phase)
+                _state.value = after.forDisplay()
+            }
             loaded.syncCoordinator?.syncNow()
         }
     }

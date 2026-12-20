@@ -38,7 +38,7 @@ fun ShowdownScreen(
     onHealMonster: () -> Unit,
     onGrantHuntXp: (List<Ulid>) -> Unit,
     onRecordDeaths: (Int) -> Unit,
-    onFinishShowdown: (ShowdownStatus) -> Unit,
+    onFinishShowdown: (ShowdownStatus, Int) -> Unit,
 ) {
     val showdown = state.showdown
     if (showdown == null || showdown.monster.isBlank()) {
