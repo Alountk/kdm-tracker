@@ -25,10 +25,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.kdmtracker.app.ui.components.AnimatedNumericText
 import io.kdmtracker.app.ui.theme.InnovarPalette
 import io.kdmtracker.app.ui.theme.KdmActionButton
 import io.kdmtracker.app.ui.theme.KdmActionVariant
@@ -325,14 +330,27 @@ private fun ResourceCell(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    StepperIcon(name = "remove", enabled = pending > 0, filled = false, onClick = { onBump(-1) })
-                    Text(
-                        text = pending.toString(),
+                    StepperIcon(
+                        name = "remove",
+                        description = "Reducir ${resource.label}",
+                        enabled = pending > 0,
+                        filled = false,
+                        onClick = { onBump(-1) },
+                    )
+                    AnimatedNumericText(
+                        value = pending,
                         style = KdmType.labelCaps,
                         fontWeight = FontWeight.Bold,
                         color = accent,
+                        label = "resourcePending-${resource.id}",
                     )
-                    StepperIcon(name = "add", enabled = true, filled = true, onClick = { onBump(1) })
+                    StepperIcon(
+                        name = "add",
+                        description = "Aumentar ${resource.label}",
+                        enabled = true,
+                        filled = true,
+                        onClick = { onBump(1) },
+                    )
                 }
                 Text(
                     text = if (pending <= 0) "agotado" else "previo: $original",
@@ -353,11 +371,12 @@ private fun ResourceCell(
                     softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = resource.quantity.toString(),
+                AnimatedNumericText(
+                    value = resource.quantity,
                     style = KdmType.labelCaps,
                     fontWeight = FontWeight.Bold,
                     color = restColour,
+                    label = "resourceQuantity-${resource.id}",
                 )
             }
         }
@@ -367,6 +386,7 @@ private fun ResourceCell(
 @Composable
 private fun StepperIcon(
     name: String,
+    description: String,
     enabled: Boolean,
     filled: Boolean,
     onClick: () -> Unit,
@@ -386,7 +406,10 @@ private fun StepperIcon(
                         Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                     },
                 ).alpha(if (enabled) 1f else 0.35f)
-                .clickable(enabled = enabled, onClick = onClick),
+                .semantics {
+                    contentDescription = description
+                    role = Role.Button
+                }.clickable(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Symbol(
