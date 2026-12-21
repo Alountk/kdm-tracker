@@ -1,14 +1,20 @@
 package io.kdmtracker.app.ui.hunt
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +30,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,7 +135,20 @@ private fun HuntSpaceCell(
     val cellBg = KdmPalette.surfaceLow
     val medallionSize = 44.dp // the design's `w-11 h-11` round medallion, always round
     // Border weight: the active/party and the beast cells carry the design's 2px accent border.
-    val borderWidth = if (view.isParty || isBeast || isSpecialEvent) 2.dp else 1.dp
+    val targetBorderWidth = if (view.isParty || isBeast || isSpecialEvent) 2.dp else 1.dp
+    val targetBorderColor = accent ?: KdmPalette.outlineVariant.copy(alpha = 0.5f)
+    val reducedMotion = io.kdmtracker.app.ui.theme.LocalReducedMotion.current
+    val borderWidth by animateDpAsState(
+        targetValue = targetBorderWidth,
+        animationSpec = if (reducedMotion) tween(0) else spring(stiffness = Spring.StiffnessMediumLow),
+        label = "huntCellBorderWidth",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = targetBorderColor,
+        animationSpec = if (reducedMotion) tween(0) else tween(200),
+        label = "huntCellBorderColor",
+    )
+    val interactionSource = remember { MutableInteractionSource() }
 
     // Every card is the SAME fixed size — the design's `w-[84px] h-[134px]`, so the track
     // has one uniform card height regardless of label wrap.
@@ -144,10 +164,13 @@ private fun HuntSpaceCell(
                 .background(cellBg)
                 .border(
                     borderWidth,
-                    accent ?: KdmPalette.outlineVariant.copy(alpha = 0.5f),
+                    borderColor,
                     RoundedCornerShape(8.dp),
-                ).clickable(onClick = onClick)
-                .padding(vertical = 4.dp, horizontal = 6.dp), // tight top pad so the row hugs the edge
+                ).clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    onClick = onClick,
+                ).padding(vertical = 4.dp, horizontal = 6.dp), // tight top pad so the row hugs the edge
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(

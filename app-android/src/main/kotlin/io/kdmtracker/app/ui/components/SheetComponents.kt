@@ -3,10 +3,12 @@ package io.kdmtracker.app.ui.components
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -202,6 +205,7 @@ fun StoneButton(
     contentDescription: String? = null,
     expandTouchTarget: Boolean = false,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     val semanticsModifier =
         if (contentDescription != null) {
             Modifier.semantics {
@@ -215,6 +219,7 @@ fun StoneButton(
         Box(
             modifier =
                 Modifier
+                    .then(if (expandTouchTarget) Modifier else Modifier.pressScale(interactionSource, enabled))
                     .size(28.dp)
                     .border(
                         1.dp,
@@ -231,6 +236,8 @@ fun StoneButton(
                             Modifier
                         } else {
                             semanticsModifier.clickable(
+                                interactionSource = interactionSource,
+                                indication = LocalIndication.current,
                                 enabled = enabled,
                                 onClick = onClick,
                             )
@@ -255,9 +262,15 @@ fun StoneButton(
         Box(
             modifier =
                 Modifier
+                    .pressScale(interactionSource, enabled)
                     .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                     .then(semanticsModifier)
-                    .clickable(enabled = enabled, onClick = onClick),
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = LocalIndication.current,
+                        enabled = enabled,
+                        onClick = onClick,
+                    ),
             contentAlignment = Alignment.Center,
         ) {
             visualBox()

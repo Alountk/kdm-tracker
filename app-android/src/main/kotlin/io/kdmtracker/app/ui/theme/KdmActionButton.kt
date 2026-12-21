@@ -1,8 +1,10 @@
 package io.kdmtracker.app.ui.theme
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -17,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.kdmtracker.app.ui.components.pressScale
 
 /** The design's action-button variants — one per container/label pair the screen actually renders. */
 enum class KdmActionVariant {
@@ -83,13 +87,19 @@ fun KdmActionButton(
     val shape = MaterialTheme.shapes.small
     val colors = actionColors(variant, enabled)
     val interactive = enabled && variant != KdmActionVariant.OUT_OF_STOCK && variant != KdmActionVariant.BLOCKED
+    val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier =
             modifier
+                .pressScale(interactionSource, enabled = interactive)
                 .clip(shape)
                 .background(colors.container)
-                .clickable(enabled = interactive, onClick = onClick)
-                .then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = LocalIndication.current,
+                    enabled = interactive,
+                    onClick = onClick,
+                ).then(if (border != null) Modifier.border(1.dp, border, shape) else Modifier)
                 .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
