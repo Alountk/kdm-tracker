@@ -88,4 +88,34 @@ class ShowdownDeathsAndAutoTabUiTest {
                 ?.let { it.reached && !it.resolved } == true,
         )
     }
+
+    @Test
+    fun selectingNamedSurvivorAndTappingVictoriaKillsThatExactSurvivor() {
+        val (repository, viewModel) = createViewModel()
+        composeRule.setContent { KdmTrackerApp(viewModel = viewModel) }
+
+        composeRule.onNodeWithText("New settlement").performTextInput("Kingsport")
+        composeRule.onNodeWithText("Create").performClick()
+
+        val secondId =
+            repository.record.state.survivors[1]
+                .id
+        composeRule.onNodeWithText("Sin nombre #2").performScrollTo().performClick()
+        composeRule.onNodeWithText("Victoria").performScrollTo().performClick()
+
+        composeRule.onNodeWithText("Paso 1.", substring = true).performScrollTo().assertIsDisplayed()
+        assertEquals(1, repository.record.state.deaths)
+        assertEquals(3, repository.settlement.population)
+        val statuses =
+            repository.record.state.survivors
+                .associate { it.id to it.status }
+        assertEquals(io.kdmtracker.core.domain.SurvivorStatus.DEAD, statuses.getValue(secondId))
+        assertEquals(
+            io.kdmtracker.core.domain.SurvivorStatus.ALIVE,
+            statuses.getValue(
+                repository.record.state.survivors[0]
+                    .id,
+            ),
+        )
+    }
 }

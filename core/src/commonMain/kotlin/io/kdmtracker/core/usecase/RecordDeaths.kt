@@ -2,6 +2,7 @@ package io.kdmtracker.core.usecase
 
 import io.kdmtracker.core.domain.SettlementRecord
 import io.kdmtracker.core.domain.SurvivorStatus
+import io.kdmtracker.core.domain.Ulid
 import io.kdmtracker.core.rules.StepResult
 
 /**
@@ -33,11 +34,41 @@ object RecordDeaths {
                 .sortedBy { if (it.status == SurvivorStatus.DEPARTING) 0 else 1 }
                 .take(count)
                 .mapTo(mutableSetOf()) { it.id }
+        return StepResult.Ok(markDead(record, toKill, count))
+    }
+
+    /**
+     * Marks the specified living [survivorIds] as `DEAD` and increments [SettlementState.deaths]
+     * by the number of living survivors actually killed. Blocks when [survivorIds] is empty or
+     * contains no living survivors.
+     */
+    fun run(
+        record: SettlementRecord,
+        survivorIds: Set<Ulid>,
+    ): StepResult<SettlementRecord> {
+        if (survivorIds.isEmpty()) {
+            return StepResult.Blocked("invalid death count")
+        }
+        val toKill =
+            record.state.survivors
+                .filter { it.id in survivorIds && it.status != SurvivorStatus.DEAD }
+                .mapTo(mutableSetOf()) { it.id }
+        if (toKill.isEmpty()) {
+            return StepResult.Blocked("no living survivors selected")
+        }
+        return StepResult.Ok(markDead(record, toKill, toKill.size))
+    }
+
+    private fun markDead(
+        record: SettlementRecord,
+        toKill: Set<Ulid>,
+        recordedCount: Int,
+    ): SettlementRecord {
         val marked =
             record.state.survivors.map { survivor ->
                 if (survivor.id in toKill) survivor.copy(status = SurvivorStatus.DEAD) else survivor
             }
         val withRoster = record.withSurvivors(marked)
-        return StepResult.Ok(withRoster.copy(state = withRoster.state.copy(deaths = withRoster.state.deaths + count)))
+        return withRoster.copy(state = withRoster.state.copy(deaths = withRoster.state.deaths + recordedCount))
     }
 }
