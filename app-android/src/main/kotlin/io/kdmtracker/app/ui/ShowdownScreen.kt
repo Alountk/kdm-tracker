@@ -19,6 +19,7 @@ import io.kdmtracker.app.ui.showdown.OutcomeSection
 import io.kdmtracker.app.ui.showdown.ShowdownBoardModel
 import io.kdmtracker.app.ui.showdown.ShowdownHeader
 import io.kdmtracker.core.domain.ShowdownStatus
+import io.kdmtracker.core.domain.Survivor
 import io.kdmtracker.core.domain.SurvivorStatus
 import io.kdmtracker.core.domain.Ulid
 
@@ -38,7 +39,8 @@ fun ShowdownScreen(
     onHealMonster: () -> Unit,
     onGrantHuntXp: (List<Ulid>) -> Unit,
     onRecordDeaths: (Int) -> Unit,
-    onFinishShowdown: (ShowdownStatus, Int) -> Unit,
+    onRecordNamedDeaths: (Set<Ulid>) -> Unit = {},
+    onFinishShowdown: (ShowdownStatus, Int, Set<Ulid>) -> Unit,
 ) {
     val showdown = state.showdown
     if (showdown == null || showdown.monster.isBlank()) {
@@ -56,6 +58,7 @@ fun ShowdownScreen(
 
     val model = ShowdownBoardModel.of(showdown, state.monsterCards)
     val party = state.survivors.filter { it.status == SurvivorStatus.DEPARTING }.map { it.id }
+    val livingSurvivors: List<Survivor> = state.survivors.filter { it.status != SurvivorStatus.DEAD }
     Column(
         modifier =
             Modifier
@@ -80,8 +83,10 @@ fun ShowdownScreen(
             HitLocationsSection(locations = model.hitLocations, onWound = onWoundMonster)
             OutcomeSection(
                 partyIds = party,
+                livingSurvivors = livingSurvivors,
                 onGrantHuntXp = onGrantHuntXp,
                 onRecordDeaths = onRecordDeaths,
+                onRecordNamedDeaths = onRecordNamedDeaths,
                 onFinish = onFinishShowdown,
             )
         }

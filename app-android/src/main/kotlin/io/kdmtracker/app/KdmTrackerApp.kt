@@ -231,7 +231,10 @@ private fun InCampaignScreen(
                         onHealMonster = { act { showdown.healMonster() } },
                         onGrantHuntXp = { act { showdown.grantHuntXp(it) } },
                         onRecordDeaths = { act { settlement.recordDeaths(it) } },
-                        onFinishShowdown = { status, deaths -> act { flow.finishShowdown(status, deaths) } },
+                        onRecordNamedDeaths = { act { settlement.recordNamedDeaths(it) } },
+                        onFinishShowdown = { status, deaths, deadIds ->
+                            act { flow.finishShowdown(status, deaths, deadIds) }
+                        },
                     )
                 else -> Unit
             }

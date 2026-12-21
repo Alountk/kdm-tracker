@@ -1,13 +1,17 @@
 package io.kdmtracker.app.ui.showdown
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -19,26 +23,35 @@ import io.kdmtracker.app.ui.theme.KdmActionButton
 import io.kdmtracker.app.ui.theme.KdmActionVariant
 import io.kdmtracker.app.ui.theme.KdmType
 import io.kdmtracker.core.domain.ShowdownStatus
+import io.kdmtracker.core.domain.Survivor
 import io.kdmtracker.core.domain.Ulid
 
 /**
  * How the encounter ends and what it leaves behind: the victory/defeat outcome, the hunt XP for
- * the departing party and the deaths to record. The design has no panel for these, so they sit
- * below its sections in the same panel style.
+ * the departing party and the deaths to record (by count or by specific survivor).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun OutcomeSection(
     partyIds: List<Ulid>,
+    livingSurvivors: List<Survivor> = emptyList(),
     onGrantHuntXp: (List<Ulid>) -> Unit,
     onRecordDeaths: (Int) -> Unit,
-    onFinish: (ShowdownStatus, Int) -> Unit,
+    onRecordNamedDeaths: (Set<Ulid>) -> Unit = {},
+    onFinish: (ShowdownStatus, Int, Set<Ulid>) -> Unit,
 ) {
     var deaths by rememberSaveable { mutableIntStateOf(0) }
+    var selectedDeadValues by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    val selectedDeadIds = selectedDeadValues.map(::Ulid).toSet()
+
     val finishWithPendingDeaths = { status: ShowdownStatus ->
-        val pending = deaths
+        val pendingCount = deaths
+        val pendingIds = selectedDeadIds
         deaths = 0
-        onFinish(status, pending)
+        selectedDeadValues = emptyList()
+        onFinish(status, pendingCount, pendingIds)
     }
+
     SheetPanel(title = "Desenlace", icon = "swords") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KdmActionButton(
@@ -75,17 +88,47 @@ internal fun OutcomeSection(
                 modifier = Modifier.weight(1f),
             )
             StoneButton("−", onClick = { deaths = (deaths - 1).coerceAtLeast(0) })
-            Text(text = deaths.toString(), style = KdmType.statDisplay, color = MaterialTheme.colorScheme.error)
+            Text(
+                text = (if (selectedDeadIds.isNotEmpty()) selectedDeadIds.size else deaths).toString(),
+                style = KdmType.statDisplay,
+                color = MaterialTheme.colorScheme.error,
+            )
             StoneButton("+", onClick = { deaths += 1 })
             KdmActionButton(
                 text = "Registrar",
                 onClick = {
-                    onRecordDeaths(deaths)
-                    deaths = 0
+                    if (selectedDeadIds.isNotEmpty()) {
+                        onRecordNamedDeaths(selectedDeadIds)
+                        selectedDeadValues = emptyList()
+                    } else {
+                        onRecordDeaths(deaths)
+                        deaths = 0
+                    }
                 },
-                enabled = deaths > 0,
+                enabled = selectedDeadIds.isNotEmpty() || deaths > 0,
                 variant = KdmActionVariant.DARK,
             )
+        }
+        if (livingSurvivors.isNotEmpty()) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                livingSurvivors.forEachIndexed { index, survivor ->
+                    val idValue = survivor.id.value
+                    val selected = idValue in selectedDeadValues
+                    val label = survivor.name.ifBlank { "Sin nombre #${index + 1}" }
+                    FilterChip(
+                        selected = selected,
+                        onClick = {
+                            selectedDeadValues =
+                                if (selected) selectedDeadValues - idValue else selectedDeadValues + idValue
+                        },
+                        label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                    )
+                }
+            }
         }
     }
 }

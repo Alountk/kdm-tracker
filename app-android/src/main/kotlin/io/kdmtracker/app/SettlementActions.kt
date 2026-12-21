@@ -9,6 +9,7 @@ import io.kdmtracker.core.domain.PrincipleCategory
 import io.kdmtracker.core.domain.ResourceEntry
 import io.kdmtracker.core.domain.ResourceId
 import io.kdmtracker.core.domain.ResourceMaterial
+import io.kdmtracker.core.domain.Ulid
 import io.kdmtracker.core.usecase.AddResourceEntry
 import io.kdmtracker.core.usecase.BuildLocation
 import io.kdmtracker.core.usecase.ChoosePrinciple
@@ -107,6 +108,10 @@ internal class SettlementActions(
 
     fun recordDeaths(count: Int) {
         applyResult(RecordDeaths.run(repository.record, count))
+    }
+
+    fun recordNamedDeaths(survivorIds: Set<Ulid>) {
+        applyResult(RecordDeaths.run(repository.record, survivorIds))
     }
 
     fun recordBirths(count: Int) {
