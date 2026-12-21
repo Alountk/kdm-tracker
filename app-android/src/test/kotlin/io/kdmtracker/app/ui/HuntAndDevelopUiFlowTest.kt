@@ -94,7 +94,6 @@ class HuntAndDevelopUiFlowTest {
         launchAndCreateSettlement()
 
         composeRule.onNodeWithText("Victoria").performScrollTo().performClick()
-        composeRule.onNodeWithText("Asent.", ignoreCase = true).performClick()
 
         (2..7).forEach { nextStep ->
             composeRule

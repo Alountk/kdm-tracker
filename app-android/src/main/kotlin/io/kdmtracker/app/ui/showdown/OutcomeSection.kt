@@ -31,21 +31,26 @@ internal fun OutcomeSection(
     partyIds: List<Ulid>,
     onGrantHuntXp: (List<Ulid>) -> Unit,
     onRecordDeaths: (Int) -> Unit,
-    onFinish: (ShowdownStatus) -> Unit,
+    onFinish: (ShowdownStatus, Int) -> Unit,
 ) {
     var deaths by rememberSaveable { mutableIntStateOf(0) }
+    val finishWithPendingDeaths = { status: ShowdownStatus ->
+        val pending = deaths
+        deaths = 0
+        onFinish(status, pending)
+    }
     SheetPanel(title = "Desenlace", icon = "swords") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KdmActionButton(
                 text = "Victoria",
-                onClick = { onFinish(ShowdownStatus.VICTORY) },
+                onClick = { finishWithPendingDeaths(ShowdownStatus.VICTORY) },
                 modifier = Modifier.weight(1f),
                 icon = "check_circle",
                 variant = KdmActionVariant.GOLD,
             )
             KdmActionButton(
                 text = "Derrota",
-                onClick = { onFinish(ShowdownStatus.DEFEAT) },
+                onClick = { finishWithPendingDeaths(ShowdownStatus.DEFEAT) },
                 modifier = Modifier.weight(1f),
                 icon = "skull",
                 variant = KdmActionVariant.DARK,

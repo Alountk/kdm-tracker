@@ -200,8 +200,11 @@ internal class YearFlowActions(
         applyResult(Starve.run(repository.record, Starve.roll()))
     }
 
-    /** Records the outcome, then advances out of the Showdown. */
-    fun finishShowdown(status: ShowdownStatus) {
+    /** Records the outcome (and any pending [pendingDeaths]), then advances out of the Showdown. */
+    fun finishShowdown(
+        status: ShowdownStatus,
+        pendingDeaths: Int = 0,
+    ) {
         if (repository.settlement.phase != SettlementPhase.SHOWDOWN) {
             publishBlocked("not in showdown")
             return
@@ -219,6 +222,8 @@ internal class YearFlowActions(
                 if (status == ShowdownStatus.DEFEAT && wasPrologue) {
                     val living = repository.settlement.population
                     if (living > 0) applyResult(RecordDeaths.run(repository.record, living))
+                } else if (pendingDeaths > 0) {
+                    applyResult(RecordDeaths.run(repository.record, pendingDeaths))
                 }
                 advance()
             }

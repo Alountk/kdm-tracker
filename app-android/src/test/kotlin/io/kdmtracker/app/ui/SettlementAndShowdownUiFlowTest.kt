@@ -72,9 +72,8 @@ class SettlementAndShowdownUiFlowTest {
     fun prologueVictoryEntersSettlementAndAdvancesToStepThree() {
         launchAndCreateSettlement()
 
-        // Campaign opens in the Prologue Showdown; winning transitions to Settlement Step 1.
+        // Campaign opens in the Prologue Showdown; winning transitions and switches to Settlement Step 1.
         composeRule.onNodeWithText("Victoria").performScrollTo().performClick()
-        composeRule.onNodeWithText("Asent.", ignoreCase = true).performClick()
         composeRule.onNodeWithText("Paso 1.", substring = true).performScrollTo().assertIsDisplayed()
 
         composeRule

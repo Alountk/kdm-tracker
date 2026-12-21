@@ -78,8 +78,7 @@ class FullLanternYearUiFlowTest {
         composeRule.onNodeWithText("Create").performClick()
         composeRule.onNodeWithText("Victoria").performScrollTo().performClick()
 
-        // Switch to Settlement tab and advance Steps 1 -> 8.
-        composeRule.onNodeWithText("Asent.", ignoreCase = true).performClick()
+        // Auto-switched to Settlement tab; advance Steps 1 -> 8.
         (2..8).forEach { nextStep ->
             composeRule
                 .onNodeWithText("Avanzar al Paso $nextStep:", substring = true, ignoreCase = true)
@@ -108,17 +107,14 @@ class FullLanternYearUiFlowTest {
             .performScrollTo()
             .performClick()
 
-        // Hunt: set up and enter Showdown.
-        composeRule.onNodeWithText("Caza", ignoreCase = true).performClick()
+        // Hunt: auto-switched on phase change; set up and enter Showdown.
         composeRule.onNodeWithText("Set up").performScrollTo().performClick()
         composeRule.onNodeWithText("ENFRENTAMIENTO", ignoreCase = true).performScrollTo().performClick()
 
-        // Showdown: prepare encounter and win -> back to Settlement Step 1 in Year 2.
-        composeRule.onNodeWithText("Enfrent.", ignoreCase = true).performClick()
+        // Showdown: auto-switched on phase change; prepare encounter and win -> back to Settlement Step 1 in Year 2.
         composeRule.onNodeWithText("Preparar (", substring = true).performScrollTo().performClick()
         composeRule.onNodeWithText("Victoria").performScrollTo().performClick()
 
-        composeRule.onNodeWithText("Asent.", ignoreCase = true).performClick()
         composeRule.onNodeWithText("Paso 1.", substring = true).performScrollTo().assertIsDisplayed()
         assertEquals(2, viewModel.state.value?.lanternYear)
     }
