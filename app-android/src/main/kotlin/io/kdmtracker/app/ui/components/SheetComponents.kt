@@ -1,5 +1,8 @@
 package io.kdmtracker.app.ui.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
@@ -21,10 +25,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.kdmtracker.app.ui.theme.KdmSymbols
 import io.kdmtracker.app.ui.theme.KdmType
+import io.kdmtracker.app.ui.theme.LocalReducedMotion
 
 /**
  * Shared sheet primitives on the Atramentum theme, extracted from `SurvivorSheet` so the hunt (V2)
@@ -46,10 +56,23 @@ fun SheetPanel(
     trailing: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val motionModifier =
+        if (LocalReducedMotion.current) {
+            Modifier
+        } else {
+            Modifier.animateContentSize(
+                animationSpec =
+                    spring(
+                        stiffness = Spring.StiffnessMediumLow,
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                    ),
+            )
+        }
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .then(motionModifier)
                 .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.small)
                 .padding(12.dp),
@@ -64,7 +87,7 @@ fun SheetPanel(
                 text = title.uppercase(),
                 style = KdmType.labelCaps,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics { heading() },
             )
             trailing()
         }
@@ -153,35 +176,71 @@ fun StoneButton(
     onClick: () -> Unit,
     checked: Boolean = false,
     enabled: Boolean = true,
+    contentDescription: String? = null,
+    expandTouchTarget: Boolean = false,
 ) {
-    Box(
-        modifier =
+    val semanticsModifier =
+        if (contentDescription != null) {
+            Modifier.semantics {
+                this.contentDescription = contentDescription
+                role = Role.Button
+            }
+        } else {
             Modifier
-                .size(28.dp)
-                .border(
-                    1.dp,
-                    if (checked) {
-                        MaterialTheme.colorScheme.secondary
+        }
+    val visualBox: @Composable () -> Unit = {
+        Box(
+            modifier =
+                Modifier
+                    .size(28.dp)
+                    .border(
+                        1.dp,
+                        if (checked) {
+                            MaterialTheme.colorScheme.secondary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                        MaterialTheme.shapes.small,
+                    ).background(
+                        if (checked) MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f) else Color.Transparent,
+                    ).then(
+                        if (expandTouchTarget) {
+                            Modifier
+                        } else {
+                            semanticsModifier.clickable(
+                                enabled = enabled,
+                                onClick = onClick,
+                            )
+                        },
+                    ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = KdmType.labelCaps,
+                fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
+                color =
+                    if (enabled) {
+                        woundBoxColor(checked, MaterialTheme.colorScheme)
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     },
-                    MaterialTheme.shapes.small,
-                ).background(
-                    if (checked) MaterialTheme.colorScheme.secondary.copy(alpha = 0.18f) else Color.Transparent,
-                ).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = KdmType.labelCaps,
-            fontWeight = if (checked) FontWeight.Bold else FontWeight.Normal,
-            color =
-                if (enabled) {
-                    woundBoxColor(checked, MaterialTheme.colorScheme)
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-        )
+            )
+        }
+    }
+    if (expandTouchTarget) {
+        Box(
+            modifier =
+                Modifier
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .then(semanticsModifier)
+                    .clickable(enabled = enabled, onClick = onClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            visualBox()
+        }
+    } else {
+        visualBox()
     }
 }
 

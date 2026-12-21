@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.ui.components.AnimatedNumericText
 import io.kdmtracker.app.ui.components.Symbol
 import io.kdmtracker.app.ui.theme.KdmType
 import io.kdmtracker.core.domain.AmbushSide
@@ -262,11 +264,12 @@ private fun HealthTrack(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = model.health.toString(),
+                AnimatedNumericText(
+                    value = model.health,
                     style = KdmType.statDisplay,
                     color =
                         if (model.health == 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary,
+                    label = "monsterHealth",
                 )
                 Text(
                     text = "/ ${model.deckSize} cartas",
@@ -288,10 +291,11 @@ private fun HealthTrack(
             WoundButton("remove", "Curar herida", MaterialTheme.colorScheme.surfaceContainerHighest, onHeal)
             Column(Modifier.widthIn(min = 50.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(text = "HERIDAS", style = KdmType.labelCaps, color = MaterialTheme.colorScheme.error)
-                Text(
-                    text = model.wounds.toString(),
+                AnimatedNumericText(
+                    value = model.wounds,
                     style = KdmType.statDisplay,
                     color = MaterialTheme.colorScheme.error,
+                    label = "monsterWounds",
                 )
             }
             WoundButton("add", "Herir al monstruo", MaterialTheme.colorScheme.errorContainer, onWound)
@@ -309,15 +313,22 @@ private fun WoundButton(
     Box(
         modifier =
             Modifier
-                .size(32.dp)
-                .clip(MaterialTheme.shapes.small)
-                .background(container)
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
                 .semantics {
                     contentDescription = description
                     role = Role.Button
                 }.clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Symbol(glyph, MaterialTheme.colorScheme.onSurface)
+        Box(
+            modifier =
+                Modifier
+                    .size(32.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(container),
+            contentAlignment = Alignment.Center,
+        ) {
+            Symbol(glyph, MaterialTheme.colorScheme.onSurface)
+        }
     }
 }

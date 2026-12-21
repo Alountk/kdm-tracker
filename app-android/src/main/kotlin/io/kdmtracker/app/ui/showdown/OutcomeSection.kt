@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.ui.components.AnimatedNumericText
 import io.kdmtracker.app.ui.components.SheetPanel
 import io.kdmtracker.app.ui.components.StoneButton
 import io.kdmtracker.app.ui.theme.KdmActionButton
@@ -87,13 +88,24 @@ internal fun OutcomeSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
-            StoneButton("−", onClick = { deaths = (deaths - 1).coerceAtLeast(0) })
-            Text(
-                text = (if (selectedDeadIds.isNotEmpty()) selectedDeadIds.size else deaths).toString(),
+            StoneButton(
+                label = "−",
+                onClick = { deaths = (deaths - 1).coerceAtLeast(0) },
+                contentDescription = "Reducir muertes",
+                expandTouchTarget = true,
+            )
+            AnimatedNumericText(
+                value = if (selectedDeadIds.isNotEmpty()) selectedDeadIds.size else deaths,
                 style = KdmType.statDisplay,
                 color = MaterialTheme.colorScheme.error,
+                label = "showdownDeaths",
             )
-            StoneButton("+", onClick = { deaths += 1 })
+            StoneButton(
+                label = "+",
+                onClick = { deaths += 1 },
+                contentDescription = "Aumentar muertes",
+                expandTouchTarget = true,
+            )
             KdmActionButton(
                 text = "Registrar",
                 onClick = {
