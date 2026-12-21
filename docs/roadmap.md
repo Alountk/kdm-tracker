@@ -3,7 +3,7 @@
 One page: what the Stitch designs still owe the app, in the order to build it. Updated as
 slices land. `docs/backlog.md` keeps the small deferred items; this file keeps the program.
 
-## Where we are (2026-12-20)
+## Where we are (2026-12-21)
 
 The design program is "apply the Stitch design to the screens", in two parts plus a screen
 program. All of Part A is merged.
@@ -12,10 +12,10 @@ program. All of Part A is merged.
 |---|---|---|
 | **Part A** — the Develop step's three flows | Fabricar (#34), Innovar + catálogo (#35), Añadir recursos (#36) | ✅ done |
 | **Part B** — content identity (4 slices) | S1 resources (#31), S2 locations/gear/innovations (#32), S3 resource grid (#64) | ✅ S1–S3 done; S4 (language selector) moved to the backlog |
-| **Screens 1:1** — rebuild each designed screen | Asentamiento (#33 + Part A, step bodies #58–#59), Supervivientes (#37), Caza (#38–#41, #57), Enfrentamiento (#61–#62) | ✅ all four screens done |
-| Foundation | Atramentum theme (slice 4), app shell (slice 5) | ✅ done |
-| **Game flow tests** — domain + Compose UI | settlement, hunt, showdown, survivor, develop/principles, milestones, full LY (#66–#98) | ✅ done |
-| **Expansions** (Track 4) | Gorm pilot (E1–E6) | ✅ Gorm E1–E6 done (#101–#109); next expansions follow checklist in `docs/content-packs.md` |
+| **Screens 1:1** — rebuild each designed screen | Asentamiento (#33 + Part A, step bodies #58–#59), Supervivientes (#37), Caza (#38–#41, #57), Enfrentamiento (#61–#62), Section banners + 1:1 polish (#118) | ✅ all four screens done |
+| Foundation & Motion | Atramentum theme (slice 4), app shell (slice 5), Crossfade/AnimatedContent (#113), Demo A + B motion & accessibility (#117, #119) | ✅ done |
+| **Game flow tests & Hunt Table** | settlement, hunt, showdown, survivor, develop/principles, milestones, full LY (#66–#98), 100 d100 Hunt events (#111–#112), nominal deaths & auto-tab (#114, #116) | ✅ done |
+| **Expansions** (Track 4) | Gorm pilot (E1–E6) | ✅ Gorm E1–E6 done (#101–#109); see [expansions-study.md](expansions-study.md) and [content-packs.md](content-packs.md) |
 
 Design sources (Stitch project `4909212909494507782`):
 
