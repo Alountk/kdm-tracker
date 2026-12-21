@@ -94,7 +94,7 @@ class SettlementAndShowdownUiFlowTest {
         launchAndCreateSettlement()
 
         composeRule.onNodeWithText("Superv.", ignoreCase = true).performClick()
-        composeRule.onNodeWithText("SUPERVIVENCIA", ignoreCase = true).assertIsDisplayed()
+        composeRule.onNodeWithText("SUPERVIVENCIA", ignoreCase = true).performScrollTo().assertIsDisplayed()
 
         composeRule.onNodeWithText("Caza", ignoreCase = true).performClick()
         composeRule.onNodeWithText("Set up the hunt").assertIsDisplayed()

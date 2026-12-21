@@ -11,7 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.R
 import io.kdmtracker.app.UiState
+import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.app.ui.showdown.AiCardSection
 import io.kdmtracker.app.ui.showdown.EncounterSetup
 import io.kdmtracker.app.ui.showdown.HitLocationsSection
@@ -67,6 +69,13 @@ fun ShowdownScreen(
                 .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        SectionHeaderBanner(
+            imageRes = R.drawable.header_showdown,
+            title = "Enfrentamiento",
+            subtitle = "${model.monster} · Nivel ${model.level}",
+            icon = "swords",
+            modifier = Modifier.padding(horizontal = 12.dp),
+        )
         ShowdownHeader(model = model, onWound = onWoundMonster, onHeal = onHealMonster)
         Column(
             modifier = Modifier.padding(horizontal = 12.dp),

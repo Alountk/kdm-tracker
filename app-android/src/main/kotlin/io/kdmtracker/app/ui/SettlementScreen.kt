@@ -25,7 +25,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.kdmtracker.app.R
 import io.kdmtracker.app.UiState
+import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.app.ui.settlement.FabricarModel
 import io.kdmtracker.app.ui.settlement.InnovationsModel
 import io.kdmtracker.app.ui.settlement.InnovationsPanel
@@ -140,6 +142,13 @@ private fun SettlementCockpit(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            SectionHeaderBanner(
+                imageRes = R.drawable.header_settlement,
+                title = "Asentamiento",
+                subtitle = "Año Linterna ${state.lanternYear}",
+                icon = "fort",
+            )
+
             SettlementSummary(
                 model =
                     SettlementSummaryModel.of(

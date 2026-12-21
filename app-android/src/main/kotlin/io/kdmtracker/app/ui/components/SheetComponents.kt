@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +54,7 @@ import io.kdmtracker.app.ui.theme.LocalReducedMotion
 fun SheetPanel(
     title: String,
     icon: String? = null,
+    modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -70,7 +72,7 @@ fun SheetPanel(
         }
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .then(motionModifier)
                 .border(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.small)
@@ -103,52 +105,73 @@ fun PipTrack(
     filled: Int,
     total: Int,
 ) {
+    val ageMilestones = setOf(1, 5, 9, 14)
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         repeat(total) { index ->
+            val isMilestone = index in ageMilestones
+            val isRetirement = index == total - 1
             Box(
                 modifier =
                     Modifier
                         .size(16.dp)
                         .background(
-                            if (index < filled) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            when {
+                                index < filled -> MaterialTheme.colorScheme.primary
+                                isRetirement -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                         ),
                 contentAlignment = Alignment.Center,
             ) {
-                if (index < filled) {
-                    Text(
-                        text = (index + 1).toString(),
-                        style = KdmType.labelCaps,
-                        color = MaterialTheme.colorScheme.onPrimary,
-                    )
+                when {
+                    index < filled ->
+                        Text(
+                            text = (index + 1).toString(),
+                            style = KdmType.labelCaps,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    isMilestone ->
+                        Box(
+                            modifier =
+                                Modifier
+                                    .size(5.dp)
+                                    .background(MaterialTheme.colorScheme.secondary, CircleShape),
+                        )
                 }
             }
         }
     }
 }
 
-/** One attribute stat: an icon over the value over its label, centred. */
+/** One attribute stat: an icon, label, value, and modifier baseline, centred. */
 @Composable
 fun AttributeStat(
     label: String,
     value: Int,
     icon: String,
+    modifierText: String = "+0",
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Symbol(icon, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text = value.toString(), style = KdmType.statDisplay)
+        Symbol(icon, color = MaterialTheme.colorScheme.secondary)
         Text(
             text = label,
             style = KdmType.labelCaps,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        AnimatedNumericText(
+            value = value,
+            style = KdmType.statDisplay,
+            label = "attr-$label",
+        )
+        Text(
+            text = modifierText,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
