@@ -18,7 +18,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.R
 import io.kdmtracker.app.ui.components.AnimatedNumericText
+import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.app.ui.components.SheetPanel
 import io.kdmtracker.app.ui.showdown.OutcomeSection
 import io.kdmtracker.app.ui.theme.KdmTheme
@@ -104,5 +106,25 @@ class MotionAndAccessibilityUiTest {
         composeRule.onNodeWithText("Incrementar").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("3").assertIsDisplayed()
+    }
+
+    @Test
+    fun sectionHeaderBannerExposesHeadingSemantics() {
+        composeRule.setContent {
+            KdmTheme {
+                SectionHeaderBanner(
+                    imageRes = R.drawable.header_settlement,
+                    title = "Asentamiento",
+                    subtitle = "Año Linterna 1",
+                    icon = "fort",
+                )
+            }
+        }
+
+        composeRule
+            .onNodeWithText("Asentamiento")
+            .assertIsDisplayed()
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        composeRule.onNodeWithText("AÑO LINTERNA 1").assertIsDisplayed()
     }
 }

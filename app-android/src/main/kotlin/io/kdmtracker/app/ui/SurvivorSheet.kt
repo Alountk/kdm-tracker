@@ -5,10 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -16,9 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.ui.components.AnimatedNumericText
 import io.kdmtracker.app.ui.components.AttributeStat
 import io.kdmtracker.app.ui.components.PipTrack
 import io.kdmtracker.app.ui.components.SheetPanel
@@ -79,42 +81,78 @@ fun SurvivorSheet(
             PipTrack(filled = model.huntXp, total = model.huntXpMax)
         }
 
-        SheetPanel(title = "Supervivencia", icon = "flare") {
-            CounterRow(
-                label = "Límite: ${model.survivalLimit}",
-                value = model.survival,
-                onMinus = { onSave(SurvivorSheetEdits.survival(survivor, model.survivalLimit, -1)) },
-                onPlus = { onSave(SurvivorSheetEdits.survival(survivor, model.survivalLimit, 1)) },
-                plusEnabled = model.canSpendSurvival,
-                minusEnabled = model.survival > 0,
-            )
-            if (!model.canSpendSurvival) {
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            SheetPanel(
+                title = "Supervivencia",
+                icon = "flare",
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) {
+                CompactCounterRow(
+                    value = model.survival,
+                    onMinus = { onSave(SurvivorSheetEdits.survival(survivor, model.survivalLimit, -1)) },
+                    onPlus = { onSave(SurvivorSheetEdits.survival(survivor, model.survivalLimit, 1)) },
+                    plusEnabled = model.canSpendSurvival,
+                    minusEnabled = model.survival > 0,
+                )
                 Text(
-                    text = "No puede gastar",
+                    text = "Límite: ${model.survivalLimit}",
                     style = KdmType.labelCaps,
-                    color = MaterialTheme.colorScheme.error,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!model.canSpendSurvival) {
+                    Text(
+                        text = "No puede gastar",
+                        style = KdmType.labelCaps,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                ChipRow(
+                    chips = model.tokenChips,
+                    onToggle = { onSave(SurvivorSheetEdits.toggleToken(survivor, it)) },
                 )
             }
-            ChipRow(
-                chips = model.tokenChips,
-                onToggle = { onSave(SurvivorSheetEdits.toggleToken(survivor, it)) },
-            )
-        }
 
-        SheetPanel(title = "Locura (Cerebro)", icon = "psychology") {
-            CounterRow(
-                label = "Estado Mental",
-                value = model.insanity,
-                onMinus = { onSave(SurvivorSheetEdits.insanity(survivor, -1)) },
-                onPlus = { onSave(SurvivorSheetEdits.insanity(survivor, 1)) },
-                badge = if (model.mentalState == MentalState.INSANE) "Loco" else "Cuerdo",
-                minusEnabled = model.insanity > 0,
-            )
-            Text(
-                text = "Si locura es 3+ estás loco.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            SheetPanel(
+                title = "Locura (Cerebro)",
+                icon = "psychology",
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+            ) {
+                CompactCounterRow(
+                    value = model.insanity,
+                    onMinus = { onSave(SurvivorSheetEdits.insanity(survivor, -1)) },
+                    onPlus = { onSave(SurvivorSheetEdits.insanity(survivor, 1)) },
+                    minusEnabled = model.insanity > 0,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Estado Mental",
+                        style = KdmType.labelCaps,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = if (model.mentalState == MentalState.INSANE) "Loco" else "Cuerdo",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color =
+                            if (model.mentalState == MentalState.INSANE) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.secondary
+                            },
+                    )
+                }
+                Text(
+                    text = "Si locura es 3+ estás loco.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         SheetPanel(title = "Atributos Primarios") {
@@ -212,38 +250,25 @@ private fun SurvivorHeader(
 }
 
 @Composable
-private fun CounterRow(
-    label: String,
+private fun CompactCounterRow(
     value: Int,
     onMinus: () -> Unit,
     onPlus: () -> Unit,
     plusEnabled: Boolean = true,
     minusEnabled: Boolean = true,
-    badge: String? = null,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = label,
-                style = KdmType.labelCaps,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (badge != null) {
-                Text(text = badge, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
-        OutlinedButton(onClick = onMinus, enabled = minusEnabled) { Text("−") }
-        Text(
-            text = value.toString(),
+        StoneButton(label = "−", onClick = onMinus, enabled = minusEnabled)
+        AnimatedNumericText(
+            value = value,
             style = KdmType.statDisplay,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.width(40.dp),
+            label = "survivorCounter",
         )
-        OutlinedButton(onClick = onPlus, enabled = plusEnabled) { Text("+") }
+        StoneButton(label = "+", onClick = onPlus, enabled = plusEnabled)
     }
 }
 

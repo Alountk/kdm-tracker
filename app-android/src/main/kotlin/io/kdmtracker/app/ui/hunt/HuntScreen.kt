@@ -14,7 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.R
 import io.kdmtracker.app.UiState
+import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.core.domain.HuntSpace
 import io.kdmtracker.core.domain.HuntSpaceKind
 import io.kdmtracker.core.domain.HuntStatus
@@ -60,6 +62,12 @@ fun HuntScreen(
                 .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        SectionHeaderBanner(
+            imageRes = R.drawable.header_hunt,
+            title = "Caza",
+            subtitle = "${hunt.quarry} · Nivel ${hunt.level}",
+            icon = "explore",
+        )
         QuarryPlinth(state = state, level = hunt.level)
         ExpeditionChips(party = party, onAssignPlayer = onAssignPlayer, players = hunt.players)
         val quarryDefinition = state.quarryDefinitions.firstOrNull { it.name == hunt.quarry }

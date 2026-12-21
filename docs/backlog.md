@@ -290,10 +290,6 @@ Pendiente (eventos/mecánicas de mesa que no mutan automáticamente el libro de 
 - Raised by: Track 4 E5 (asimilación de reglas de Gorm).
 - Scope: `core/.../usecase/ApplyShowdownVictoryRewards.kt`, `app-android/.../YearFlowActions.kt`, `app-android/src/test/.../GormRulesFlowTest.kt`.
 
-## Cabeceras con imagen por sección (diseño Stitch, pendiente)
+## Cabeceras con imagen por sección (resuelto)
 
-En los diseños originales de Stitch, cada sección/pantalla principal incluye una cabecera con ilustración/imagen propia que todavía no se ha implementado en Compose (actualmente las cabeceras usan solo texto, badges e iconos Material).
-
-- Pendiente: añadir el recurso gráfico / banner de cabecera por sección (Asentamiento, Supervivientes, Caza, Enfrentamiento) con su correspondiente gate visual en emulador.
-- Raised by: revisión del diseño Stitch, 2026-12-21.
-- Scope: `app-android/src/main/res/`, `app-android/src/main/kotlin/io/kdmtracker/app/ui/`.
+- Añadidos los 4 banners ilustrados en estilo *Atramentum Lantern* (`header_settlement.webp`, `header_survivors.webp`, `header_hunt.webp`, `header_showdown.webp` en `app-android/src/main/res/drawable-nodpi/`) integrados mediante `SectionHeaderBanner` en `SettlementScreen`, `SurvivorsScreen`, `HuntScreen` y `ShowdownScreen`.

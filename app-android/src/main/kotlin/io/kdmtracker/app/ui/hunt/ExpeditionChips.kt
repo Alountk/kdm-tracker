@@ -117,7 +117,7 @@ private fun SurvivorChip(
             Text(text = initials, color = KdmPalette.onCanvas, fontWeight = FontWeight.Bold, fontSize = 11.sp)
         }
         Text(
-            text = survivor.name.ifBlank { "Unnamed" },
+            text = survivor.name.ifBlank { "Sin nombre" },
             color = KdmPalette.onCanvas,
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,

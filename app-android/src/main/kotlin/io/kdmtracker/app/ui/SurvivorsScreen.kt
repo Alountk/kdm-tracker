@@ -23,7 +23,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.kdmtracker.app.R
 import io.kdmtracker.app.UiState
+import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.app.ui.theme.KdmSymbols
 
 /**
@@ -62,6 +64,13 @@ fun SurvivorsScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        SectionHeaderBanner(
+            imageRes = R.drawable.header_survivors,
+            title = "Supervivientes",
+            subtitle = "${state.survivors.size} en el registro",
+            icon = "shield_person",
+        )
+
         SurvivorPagerBar(
             survivor = survivor,
             onPrev = { index = advance(safeIndex, state.survivors.size) },
