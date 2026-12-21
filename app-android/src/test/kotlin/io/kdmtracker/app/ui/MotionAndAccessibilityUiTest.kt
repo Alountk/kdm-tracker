@@ -22,6 +22,10 @@ import io.kdmtracker.app.R
 import io.kdmtracker.app.ui.components.AnimatedNumericText
 import io.kdmtracker.app.ui.components.SectionHeaderBanner
 import io.kdmtracker.app.ui.components.SheetPanel
+import io.kdmtracker.app.ui.showdown.AiCardSection
+import io.kdmtracker.app.ui.showdown.DrawnCard
+import io.kdmtracker.app.ui.showdown.HitLocationRow
+import io.kdmtracker.app.ui.showdown.HitLocationsSection
 import io.kdmtracker.app.ui.showdown.OutcomeSection
 import io.kdmtracker.app.ui.theme.KdmTheme
 import org.junit.Rule
@@ -126,5 +130,57 @@ class MotionAndAccessibilityUiTest {
             .assertIsDisplayed()
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
         composeRule.onNodeWithText("AÑO LINTERNA 1").assertIsDisplayed()
+    }
+
+    @Test
+    fun aiCardSectionTransitionsBetweenDrawnCards() {
+        var drawn by androidx.compose.runtime.mutableStateOf<DrawnCard?>(null)
+        composeRule.setContent {
+            KdmTheme {
+                AiCardSection(
+                    drawn = drawn,
+                    onDraw = {
+                        drawn =
+                            DrawnCard(
+                                name = "Zarpazo",
+                                rank = "B",
+                                text = "Ataque primario.",
+                                stats = null,
+                            )
+                    },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Todavía no se ha robado ninguna carta de IA.").assertIsDisplayed()
+        composeRule.onNodeWithText("Robar siguiente IA").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Zarpazo").assertIsDisplayed()
+    }
+
+    @Test
+    fun hitLocationsSectionExpandsAndCollapsesSmoothly() {
+        composeRule.setContent {
+            KdmTheme {
+                HitLocationsSection(
+                    locations =
+                        listOf(
+                            HitLocationRow(
+                                name = "Pelaje Blanco",
+                                text = "Sin reacción.",
+                                reaction = false,
+                            ),
+                        ),
+                    onWound = {},
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Ver localizaciones (1)").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Pelaje Blanco").assertIsDisplayed()
+        composeRule.onNodeWithText("Ocultar localizaciones").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Ver localizaciones (1)").assertIsDisplayed()
     }
 }

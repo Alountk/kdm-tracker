@@ -1,5 +1,12 @@
 package io.kdmtracker.app.ui.showdown
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +30,7 @@ import io.kdmtracker.app.ui.components.SheetPanel
 import io.kdmtracker.app.ui.theme.KdmActionButton
 import io.kdmtracker.app.ui.theme.KdmActionVariant
 import io.kdmtracker.app.ui.theme.KdmType
+import io.kdmtracker.app.ui.theme.LocalReducedMotion
 
 /**
  * The monster's turn: the last drawn AI card (name, rank badge, Move & Attack numbers and its
@@ -37,14 +45,41 @@ internal fun AiCardSection(
     onDraw: () -> Unit,
 ) {
     SheetPanel(title = "Carta de IA en curso", icon = "psychology_alt") {
-        if (drawn == null) {
-            Text(
-                text = "Todavía no se ha robado ninguna carta de IA.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (LocalReducedMotion.current) {
+            if (drawn == null) {
+                Text(
+                    text = "Todavía no se ha robado ninguna carta de IA.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                DrawnCardBody(drawn)
+            }
         } else {
-            DrawnCardBody(drawn)
+            AnimatedContent(
+                targetState = drawn,
+                contentKey = { it?.name },
+                transitionSpec = {
+                    (
+                        fadeIn(tween(180)) +
+                            slideInVertically(tween(200)) { it / 8 }
+                    ).togetherWith(
+                        fadeOut(tween(120)) +
+                            slideOutVertically(tween(140)) { -it / 10 },
+                    )
+                },
+                label = "drawnAiCard",
+            ) { card ->
+                if (card == null) {
+                    Text(
+                        text = "Todavía no se ha robado ninguna carta de IA.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    DrawnCardBody(card)
+                }
+            }
         }
         KdmActionButton(
             text = "Robar siguiente IA",

@@ -1,5 +1,12 @@
 package io.kdmtracker.app.ui.showdown
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -26,6 +33,7 @@ import io.kdmtracker.app.ui.components.Symbol
 import io.kdmtracker.app.ui.theme.KdmActionButton
 import io.kdmtracker.app.ui.theme.KdmActionVariant
 import io.kdmtracker.app.ui.theme.KdmType
+import io.kdmtracker.app.ui.theme.LocalReducedMotion
 
 /**
  * The survivors' attack: a hits counter and the monster's hit-location deck.
@@ -57,26 +65,53 @@ internal fun HitLocationsSection(
             icon = if (open) "expand_less" else "visibility",
             variant = KdmActionVariant.DARK,
         )
-        if (open) {
-            pending.forEachIndexed { index, location ->
-                HitLocationCard(
-                    number = index + 1,
-                    location = location,
-                    onMiss = { resolved.add(location.name) },
-                    onWound = {
-                        onWound()
-                        resolved.add(location.name)
-                    },
-                )
+        val locationsContent: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                pending.forEachIndexed { index, location ->
+                    HitLocationCard(
+                        number = index + 1,
+                        location = location,
+                        onMiss = { resolved.add(location.name) },
+                        onWound = {
+                            onWound()
+                            resolved.add(location.name)
+                        },
+                    )
+                }
+                if (resolved.isNotEmpty()) {
+                    KdmActionButton(
+                        text = "Barajar el mazo (${resolved.size} resueltas)",
+                        onClick = { resolved.clear() },
+                        modifier = Modifier.fillMaxWidth(),
+                        icon = "replay",
+                        variant = KdmActionVariant.DARK,
+                    )
+                }
             }
-            if (resolved.isNotEmpty()) {
-                KdmActionButton(
-                    text = "Barajar el mazo (${resolved.size} resueltas)",
-                    onClick = { resolved.clear() },
-                    modifier = Modifier.fillMaxWidth(),
-                    icon = "replay",
-                    variant = KdmActionVariant.DARK,
-                )
+        }
+        if (LocalReducedMotion.current) {
+            if (open) locationsContent()
+        } else {
+            AnimatedVisibility(
+                visible = open,
+                enter =
+                    expandVertically(
+                        animationSpec =
+                            spring(
+                                stiffness = Spring.StiffnessMediumLow,
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                            ),
+                    ) + fadeIn(),
+                exit =
+                    shrinkVertically(
+                        animationSpec =
+                            spring(
+                                stiffness = Spring.StiffnessMediumLow,
+                                dampingRatio = Spring.DampingRatioNoBouncy,
+                            ),
+                    ) + fadeOut(),
+            ) {
+                locationsContent()
             }
         }
     }
