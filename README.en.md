@@ -39,9 +39,10 @@ the monster.
 
 ## Status
 
-Pre-release (**v0.3**), under active development. The bundled content is a seed of the 1.6 edition
-plus the already-processed 1.5 cards, not the complete game. What is missing and the planned order
-are in the [roadmap](docs/roadmap.md).
+**v0.4.0** released (with ongoing polish on `main`). Includes the 1.5/1.6 core seed, all 100
+d100 Hunt Table events, the complete **Gorm** (`NQ1`) expansion pilot, illustrated section header
+banners, and accessibility-aware animations (`LocalReducedMotion`). See the
+[roadmap](docs/roadmap.md) and [changelog](CHANGELOG.md) for details.
 
 ## Install
 
@@ -95,7 +96,34 @@ Layer rules and the code-comment convention are in [ARCHITECTURE.md](docs/ARCHIT
 | 10 Oct 2026 | "Atramentum" visual theme and a four-tab app shell |
 | 18 Oct 2026 | Paged survivor sheet and the hunt screen |
 | 23 Oct 2026 | Hunt board steps and a per-space roll |
-| 27 Oct 2026 | Continuous integration and the first signed release (v0.3.0) |
+| 27 Oct 2026 | Continuous integration and the first signed release (`v0.3.0`) |
+| 17 Dec 2026 | Full game-flow test suite, **Gorm** expansion pilot, and release SHA-256 checksums (`v0.4.0`) |
+| 21 Dec 2026 | 100 d100 Hunt Table events, nominal survivor deaths, Stitch section banners, and microinteractions |
+
+## App Flows & Expansion Integration
+
+The `core` rules engine drives the full **Lantern Year** loop with automatic tab switching on phase
+transitions, while `ContentPack`s inject expansion data and rules per **Monster Node** (`NQ1`–`NQ4`,
+`NN1`–`NN3`, `Co`, `Fi`). See [expansions-study.md](docs/expansions-study.md) for details.
+
+```mermaid
+flowchart LR
+    Home["Home / New Campaign"] -->|"Prologue (Year 0)"| Showdown0["Showdown: White Lion"]
+    Showdown0 -->|"Victory / Defeat + deaths"| Settlement["Settlement (Steps 1–11)"]
+    Settlement -->|"Step 8: Depart"| Hunt["Hunt Board (0–12 + d100)"]
+    Hunt -->|"Quarry reached"| Showdown["Showdown"]
+    Showdown -->|"Victory / Defeat"| Settlement
+    Settlement -.->|"Steps 4–6 / Milestones"| Survivors["Survivors (Sheet + 3x3 Gear)"]
+```
+
+```mermaid
+flowchart TD
+    Pack["ContentPack (Core + Expansions)"] --> Composer["ContentCatalogComposer"]
+    Composer -->|"Node replacement (NQ1..4, NN1..3)"| Timeline["Timeline & Quarries / Nemeses"]
+    Composer -->|"Locations, recipes & innovations"| Dev["Settlement: Step 7 Develop"]
+    Composer -->|"Custom board (MONSTER_E)"| Board["Hunt: 13-Space Board"]
+    Composer -->|"AI / HL decks + rewards"| Fight["Showdown: Victory & climate/events"]
+```
 
 ## Documentation
 
@@ -103,6 +131,9 @@ These documents are written in English.
 
 | Document | Contents |
 | --- | --- |
+| [Changelog](CHANGELOG.md) | Release history and recent changes |
+| [Handoff](docs/handoff.md) | Maintainer orientation, build/test commands, and next steps |
+| [Expansions study](docs/expansions-study.md) | Official monster nodes and how expansions plug into app flows |
 | [Development guide](docs/development.md) | Requirements, running, tests, environment variables and releases |
 | [Project structure](docs/project-structure.md) | Repository tree |
 | [Architecture](docs/ARCHITECTURE.md) | Layers and comment convention |
